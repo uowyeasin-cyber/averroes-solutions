@@ -3,49 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101932">
+<meta name="theme-color" content="#111a18">
 <title>Easy Life · Personal planner</title>
+<link rel="icon" href="/easy-life/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/easy-life/manifest.webmanifest">
 <link rel="stylesheet" href="/easy-life/style.css">
 <script type="module" src="/easy-life/app.js"></script>
 </head>
 <body>
-<header><a href="/#shop">Averroes Solutions</a><button type="button" id="install">Install Easy Life</button></header>
-<main>
-<h1>Easy Life</h1>
-<p>Keep notes, plan reminders and track expenses. Your entries stay on this device.</p>
-<p id="install-help" hidden role="status"></p>
+<header class="shell masthead">
+<a href="/easy-life/" class="brand"><img src="/easy-life/icon.svg" alt="" width="36" height="36"> Easy Life</a>
+<nav aria-label="Workspace"><a href="#notes">Notes</a><a href="#spending">Expenses</a><a href="#premium">Premium</a></nav>
+<button type="button" id="install" class="install">Install app <span aria-hidden="true">↓</span></button>
+</header>
+<main class="shell">
+<section class="overview" aria-labelledby="overview-heading">
+<div class="overview-copy">
+<p id="today" class="date"></p>
+<h1 id="overview-heading">Your day<br><em>at a glance.</em></h1>
+<p class="intro">Organize your notes, stay ahead of reminders and keep track of everyday spending.</p>
+</div>
+<dl class="metrics">
+<div><dt>Open notes &amp; tasks</dt><dd id="open-count">0</dd></div>
+<div><dt>Reminders due</dt><dd id="due-count">0</dd></div>
+<div><dt>Expenses logged</dt><dd id="expense-count">0</dd></div>
+</dl>
+</section>
+<p id="install-help" class="inline-message" hidden role="status"></p>
 <div class="grid">
-<section><h2>Notes &amp; reminders</h2>
-<form id="tasks"><label>Note or task<textarea name="text" required maxlength="1500"></textarea></label>
-<label>Due date and time (optional)<input name="due" type="datetime-local"></label>
-<button>Save entry</button></form>
-<p class="quiet">Due reminders are highlighted when Easy Life is open.</p>
+<section class="panel" id="notes">
+<h2>Notes &amp; reminders</h2>
+<form id="tasks"><label>Note or task<textarea name="text" required maxlength="1500" rows="2" placeholder="Write something to remember"></textarea></label>
+<label>Due date and time <small>Optional</small><input name="due" type="datetime-local"></label>
+<button>Save entry <span aria-hidden="true">+</span></button></form>
+<p class="quiet">Easy Life highlights due reminders while the app is open.</p>
+<p class="empty" id="entries-empty">Your saved notes and reminders will appear here.</p>
 <ul id="entries"></ul>
 </section>
-<section><h2>Expenses</h2>
-<form id="expenses"><label>Description<input name="text" required maxlength="150"></label>
-<label>Amount<input name="amount" type="number" required min="0.01" max="100000000" step="0.01"></label>
-<label>Currency<select name="currency"><option>MYR</option><option>BDT</option><option>USD</option></select></label>
-<button>Add expense</button></form>
-<p id="totals"></p><ul id="ledger"></ul>
+<section class="panel" id="spending">
+<h2>Expenses</h2>
+<form id="expenses"><label>Description<input name="text" required maxlength="150" placeholder="e.g. Groceries"></label>
+<div class="fields"><label>Amount<input name="amount" type="number" required min="0.01" max="100000000" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+<label>Currency<select name="currency"><option>MYR</option><option>BDT</option><option>USD</option></select></label></div>
+<button>Add expense <span aria-hidden="true">+</span></button></form>
+<p id="totals" aria-live="polite"></p>
+<p class="empty" id="ledger-empty">Your expenses and totals by currency will appear here.</p>
+<ul id="ledger"></ul>
 </section>
 </div>
-<section><h2>Easy Life Premium <span>US$10/year</span></h2>
-<p>Export expenses as CSV and back up or restore your planner. Order through Averroes Solutions and activate after payment is confirmed.</p>
-<a class="button" href="/#buy/easy-life">Request Premium</a>
+<section class="premium panel" id="premium">
+<div><h2>Easy Life Premium</h2>
+<p class="rate">US$10 <small>/ year</small></p>
+<p>Export expenses to CSV and download or restore a complete planner backup.</p>
+<a class="button" href="/#buy/easy-life">Request Premium <span aria-hidden="true">↗</span></a></div>
+<div><h3>Activate your pass</h3><p class="quiet">Once your invoice is paid, enter the order number and checkout email.</p>
 <form id="activate">
 <label>Order number<input name="id" required placeholder="AV-123ABC" maxlength="9" autocapitalize="characters"></label>
 <label>Checkout email<input name="email" type="email" required maxlength="160"></label>
-<button>Activate Premium</button>
+<button class="install">Activate Premium</button>
 </form>
 <p id="premium-status" role="status"></p>
 <div id="premium-tools" hidden>
 <button id="csv">Export expenses (CSV)</button> <button id="backup">Download backup</button>
 <label>Restore from backup<input type="file" accept=".json,application/json" id="restore"></label>
-</div>
+</div></div>
 </section>
 <p id="notice" role="status"></p>
 </main>
+<footer class="shell"><span>Your notes and expenses stay on this device.</span><a href="/#shop">Averroes Solutions ↗</a></footer>
 </body>
 </html>

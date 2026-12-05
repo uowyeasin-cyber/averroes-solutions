@@ -30,7 +30,7 @@ function list(target, type, describe) {
     const row = document.createElement("li");
     row.append(describe(item), document.createElement("br"));
     if (type === "tasks") {
-      row.dataset.due = !item.done && !!item.due && Date.parse(item.due) <= Date.now();
+      row.dataset.due = isDue(item);
       row.append(button(item.done ? "Reopen" : "Mark done", () => {
         save({ ...state, tasks: state.tasks.map((entry) => entry.id === item.id ? { ...entry, done: !entry.done } : entry) });
       }));
@@ -40,9 +40,22 @@ function list(target, type, describe) {
   }));
 }
 const money = (amount, currency) => new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
+const isDue = (item) => !item.done && !!item.due && Date.parse(item.due) <= Date.now();
+const setCount = (id, value) => { byId(id).textContent = value; };
+function refreshReminders() {
+  setCount("due-count", state.tasks.filter(isDue).length);
+  Array.from(byId("entries").children).forEach((row, index) => {
+    if (state.tasks[index]) row.dataset.due = isDue(state.tasks[index]);
+  });
+}
 function render() {
   list("entries", "tasks", (item) => item.text + (item.done ? " · Done" : item.due ? " · Due " + new Date(item.due).toLocaleString() : ""));
   list("ledger", "expenses", (item) => item.text + " · " + money(item.amount, item.currency));
+  byId("entries-empty").hidden = !!state.tasks.length;
+  byId("ledger-empty").hidden = !!state.expenses.length;
+  setCount("open-count", state.tasks.filter((item) => !item.done).length);
+  setCount("expense-count", state.expenses.length);
+  refreshReminders();
   const totals = new Map();
   for (const item of state.expenses) totals.set(item.currency, (totals.get(item.currency) || 0) + Math.round(item.amount * 100));
   byId("totals").textContent = totals.size ? "Total · " + [...totals].map(([currency, cents]) => money(cents / 100, currency)).join(" · ") : "";
@@ -61,12 +74,8 @@ for (const type of ["tasks", "expenses"]) {
   });
 }
 render();
-setInterval(() => {
-  for (const row of byId("entries").children) {
-    const item = state.tasks[Array.prototype.indexOf.call(byId("entries").children, row)];
-    row.dataset.due = !item.done && !!item.due && Date.parse(item.due) <= Date.now();
-  }
-}, 30000);
+setInterval(refreshReminders, 30000);
+byId("today").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
 
 let installPrompt;
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -99,7 +108,7 @@ byId("activate").addEventListener("submit", async (event) => {
   const status = byId("premium-status");
   submit.disabled = true;
   try {
-    const response = await fetch("/api/easy-life", {
+    const response = await fetch("/api/order?a=easy-life", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(Object.fromEntries(new FormData(form))),
