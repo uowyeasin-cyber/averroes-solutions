@@ -3,7 +3,7 @@ import { config } from "./_lib.js";
 
 export function paymentData(order, details) {
   if (details === undefined && !order.paymentRecord) return {};
-  const secret = process.env.PAYMENT_DATA_SECRET || config().secret;
+  const secret = config().paymentSecret;
   if (!secret) throw new Error("Payment storage requires an admin secret.");
   const key = crypto.createHash("sha256").update("av-payments:" + secret).digest();
   if (details === undefined) {

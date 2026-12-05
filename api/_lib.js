@@ -8,11 +8,13 @@ const SESSION_DAYS = 14;
 
 export function config() {
   const email = (process.env.OWNER_EMAIL || "").trim().toLowerCase();
-  const hash = (process.env.OWNER_PASSWORD_HASH || "").trim();
+  const legacyHash = (process.env.OWNER_PASSWORD_HASH || "").trim();
+  const hash = (process.env.OWNER_ACTIVE_PASSWORD_HASH || "").trim() || legacyHash;
   const plain = process.env.OWNER_PASSWORD || "";
   // Without SESSION_SECRET, derive one from the password so changing it signs every session out.
   const secret = process.env.SESSION_SECRET || (hash || plain ? sha256("av-admin:" + (hash || plain)) : "");
-  return { email, hash, plain, secret, ready: Boolean(email && (hash || plain) && secret) };
+  const paymentSecret = process.env.PAYMENT_DATA_SECRET || process.env.SESSION_SECRET || (legacyHash || plain ? sha256("av-admin:" + (legacyHash || plain)) : secret);
+  return { email, hash, plain, secret, paymentSecret, ready: Boolean(email && (hash || plain) && secret) };
 }
 
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
