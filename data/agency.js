@@ -68,10 +68,9 @@ const AGENCY_SHOP = [
       { t: "Business", price: "USD 99", d: "Chatbot and request routing", pop: true, l: ["Everything in Starter", "Up to 30 FAQs", "Request intake and routing", "Staff handoff"] },
       { t: "Premium", price: "USD 149", d: "Connected automation", l: ["Everything in Business", "English and Bangla", "One supported workflow integration"] },
     ] },
-  { n: "Amalnama", tag: "Free app", img: "bn-amalnama", demo: "https://uowyeasin-cyber.github.io/AmalnamaForever/", freeApp: true,
-    lead: "A free Islamic companion with prayer times, Quran and hadith, and offline access.",
-    plans: [{ t: "Premium annual", price: "USD 10 / year", d: "Optional upgrade request", l: ["The core app remains free", "We confirm premium availability and features before invoicing"] }] },
-  { n: "Averroes Code", tag: "Free app", img: "bn-averroes-code", demo: "https://uowyeasin-cyber.github.io/averroes-code/", freeApp: true,
+  { n: "Amalnama", tag: "Free app", img: "bn-amalnama", demo: "https://uowyeasin-cyber.github.io/AmalnamaForever/", freeApp: true, freeOnly: true, installLabel: "Install Amalnama",
+    lead: "A completely free Islamic companion with prayer times, Quran and hadith, and offline access." },
+  { n: "Averroes Code", tag: "Free app", img: "bn-averroes-code", demo: "https://uowyeasin-cyber.github.io/averroes-code/", freeApp: true, installLabel: "Download & install",
     lead: "A free offline code editor and compiler with programming courses.",
     plans: [{ t: "Premium annual", price: "USD 10 / year", d: "Optional upgrade request", l: ["The core editor and existing learning content remain free", "We confirm premium availability and features before invoicing"] }] },
 ];
