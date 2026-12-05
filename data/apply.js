@@ -43,7 +43,7 @@ function productList(D, E) {
     const s = SC[it.from || it.n] || {}, L = s.en || {}, fe = (e.feats || []).filter((f) => f && f[0]);
     const n = e.name || it.n;
     return { n, rank: +e.rank || ix + 1, slug: slug(n), tag: e.tag || it.tag || "", img: e.img || it.img || "", lead: e.lead || it.lead || L.lead || L.p || "", demo: e.demo || it.demo || s.demo || "",
-      status: e.status || it.status || "", plans: plansOf(e, it), price: e.price || it.price || "", feats: fe.length ? fe : (L.feats || []) };
+      status: e.status || it.status || "", plans: plansOf(e, it), price: e.price || it.price || "", feats: fe.length ? fe : (it.feats || L.feats || []) };
   }).filter(Boolean);
   const all = own.concat(base).sort((a, b) => a.rank - b.rank);
   return [...all.filter((x) => x.status !== "soon"), ...all.filter((x) => x.status === "soon")];

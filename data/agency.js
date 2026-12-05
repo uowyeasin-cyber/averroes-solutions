@@ -45,12 +45,13 @@ const AGENCY_SHOP = [
       { t: "Business", price: "USD 99", d: "Expanded portfolio", pop: true, l: ["Everything in Starter", "Up to 6 projects and 2 case study pages", "Printable résumé", "Basic search metadata"] },
       { t: "Premium", price: "USD 149", d: "Editable portfolio", l: ["Everything in Business", "Private editor with version history", "Light and dark themes", "Connect your existing domain"] },
     ] },
-  { n: "AI Front Desk", from: "AI Agent Front Desk", tag: "AI agent", img: "bn-ai-front-desk", demo: "https://yeasinarafatbd.vercel.app/demo/ai-agent.html",
-    lead: "An AI assistant for customer questions, bookings, orders and staff handoff, depending on your plan.",
+  { n: "AI Front Desk", from: "AI Agent Front Desk", tag: "AI automation & chatbot", img: "bn-ai-front-desk", demo: "https://yeasinarafatbd.vercel.app/demo/ai-agent.html",
+    lead: "An AI helper that answers customer questions, automates routine tasks and routes requests to your team.",
+    feats: [["Customer chatbot", "Answers common questions using your FAQs."], ["Workflow automation", "Routes requests and connects a supported tool."], ["AI helper", "Keeps routine work moving and hands off to your team."]],
     plans: [
       { t: "Starter", price: "USD 49", d: "Quick FAQ setup", l: ["Branded web chat", "Answers from up to 10 FAQs", "One language"] },
-      { t: "Business", price: "USD 99", d: "Booking setup", pop: true, l: ["Everything in Starter", "Up to 30 FAQs", "Booking enquiry flow", "Staff handoff"] },
-      { t: "Premium", price: "USD 149", d: "Order workflow setup", l: ["Everything in Business", "Order intake", "English and Bangla", "One supported workflow integration"] },
+      { t: "Business", price: "USD 99", d: "Chatbot and request routing", pop: true, l: ["Everything in Starter", "Up to 30 FAQs", "Request intake and routing", "Staff handoff"] },
+      { t: "Premium", price: "USD 149", d: "Connected automation", l: ["Everything in Business", "English and Bangla", "One supported workflow integration"] },
     ] },
 ];
 
