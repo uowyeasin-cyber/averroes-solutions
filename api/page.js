@@ -56,7 +56,7 @@ function body(D, S, p, base) {
       <p class="safe">Nothing is charged online. We confirm first, then invoice.</p></div>
       <div class="ph-i"><img src="${e(imgUrl(S, base, x.img))}" alt="${e(x.n)}: ${e(x.tag)}" width="1600" height="1000" fetchpriority="high"></div></section>
     ${x.feats?.length ? `<h2>What you get</h2><div class="feats">${x.feats.map((f) => `<div><b>${e(f[0])}</b>${f[1] ? `<span>${e(f[1])}</span>` : ""}</div>`).join("")}</div>` : ""}
-    ${x.plans?.length && !soon ? `<h2>Plans and prices</h2><div class="plans">${x.plans.map((pl) => `<div class="plan${pl.pop ? " pop" : ""}">${pl.pop ? `<em>Most popular</em>` : ""}<b>${e(pl.t)}</b><span class="price">${e(pl.price || "Custom quote")}</span>${pl.d ? `<small>${e(pl.d)}</small>` : ""}<ul>${(pl.l || []).map((l) => `<li>${e(l)}</li>`).join("")}</ul><a class="btn${pl.pop ? " solid" : ""}" href="${buy}">Choose ${e(pl.t)}</a></div>`).join("")}</div>` : ""}
+    ${x.plans?.length && !soon ? `<h2>Plans and prices</h2><div class="plans">${(x.demo ? `<div class="plan"><b>Try it free</b><span class="price">Free</span><a class="btn" href="${e(x.demo)}" target="_blank" rel="noopener">Open live demo ↗</a></div>` : "")}${x.plans.map((pl) => `<div class="plan${pl.pop ? " pop" : ""}">${pl.pop ? `<em>Most popular</em>` : ""}<b>${e(pl.t)}</b><span class="price">${e(pl.price || "Custom quote")}</span>${pl.d ? `<small>${e(pl.d)}</small>` : ""}<ul>${(pl.l || []).map((l) => `<li>${e(l)}</li>`).join("")}</ul><a class="btn${pl.pop ? " solid" : ""}" href="${buy}">Choose ${e(pl.t)}</a></div>`).join("")}</div>` : ""}
     <h2>How buying works</h2><ol class="steps"><li><b>Pick a plan</b><span>Try the demo, choose a plan and place your order. You get an order number and receipt at once.</span></li><li><b>We confirm</b><span>Within 24 hours we confirm the details with you and send a secure invoice.</span></li><li><b>Go live</b><span>We add your brand, content and domain, then hand it over live.</span></li></ol>
     ${p.page ? `<p class="case">See how it was built and the results it delivered: <a href="${e(p.page)}">read the ${e(x.n)} case study</a> on the founder's portfolio.</p>` : ""}`
     + faqHtml(p) + (p.related.length ? `<h2>More ready-made products</h2><div class="grid">${p.related.map((r) => `<a class="card" href="/products/${r.slug}"><img src="${e(imgUrl(S, base, r.img))}" alt="${e(r.n)}" loading="lazy" width="1600" height="1000"><b>${e(r.n)}</b><span>${e(r.tag)}${D.productSeo(r, brand).from ? " · from " + e(D.productSeo(r, brand).from) : ""}</span></a>`).join("")}</div>` : "")
@@ -170,6 +170,10 @@ export default async function handler(req, res) {
   try {
     const q = query(req), kind = q.get("kind"), slug = (q.get("slug") || "").toLowerCase();
     // Old product addresses keep working after a rename.
+    if (kind === "product" && ["animated-login-sign-up", "tic-tac-toe-unbeatable-ai"].includes(slug)) {
+      res.writeHead(301, { Location: "/#projects" });
+      return res.end();
+    }
     const MOVED = { "storefront-pro": "ecommerce-studio" };
     if (kind === "product" && MOVED[slug]) { res.writeHead(301, { Location: "/products/" + MOVED[slug], "Cache-Control": "public, max-age=86400" }); return res.end(); }
     const S = (await settings()).content, D = await siteData(S);

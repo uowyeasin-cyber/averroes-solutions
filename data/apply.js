@@ -34,7 +34,7 @@ function productList(D, E) {
   const o = E.shop || {}, SC = D.SHOWCASE || {};
   const slug = (s) => String(s || "").toLowerCase().replace(/\be-commerce/g, "ecommerce").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const plansOf = (x, it) => { const pl = (x.plans || []).filter((p) => p && p.t); return pl.length ? pl : it.plans || []; };
-  const own = (E.shopAdd || []).filter((x) => x && x.n && !x.hide).map((x) => {
+  const own = (E.shopAdd || []).filter((x) => x && x.n && !x.hide && !AGENCY_EXPERIMENTS.some((n) => slug(n) === slug(x.n))).map((x) => {
     const fe = (x.feats || []).filter((f) => f && f[0]);
     return { n: x.n, rank: +x.rank || 0, slug: slug(x.n), tag: x.tag || "", img: x.img || "", lead: x.lead || "", demo: x.demo || "", status: x.status || "", plans: plansOf(x, {}), price: x.price || "", feats: fe };
   });

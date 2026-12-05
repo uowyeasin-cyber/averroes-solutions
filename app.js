@@ -57,18 +57,9 @@
   const fromPrice = p => { const ps = (p.plans || []).map(x => x.price).filter(x => priceNum(x) != null); if (!ps.length) return p.price || ""; return ps.sort((a, b) => priceNum(a) - priceNum(b))[0]; };
   // Products for sale. Finished products come first; anything marked "soon" is kept apart and shown last.
   function shopItems() {
-    const E = (EDIT.data && EDIT.data.shop) || {};
-    const plansOf = (o, it) => { const pl = (o.plans || []).filter(x => x && x.t); return pl.length ? pl : (it.plans || []); };
-    const own = ((EDIT.data && EDIT.data.shopAdd) || []).filter(x => x && x.n && !x.hide).map(x => { const fe = (x.feats || []).filter(f => f && f[0]);
-      return { n: x.n, rank: +x.rank || 0, tag: x.tag || "", img: x.img || "", lead: x.lead || "", price: x.price || "", demo: x.demo || "", page: x.page || "", status: x.status || "", plans: plansOf(x, {}), feats: fe.slice(0, 3), featsAll: fe }; });
-    const all = own.concat(AGENCY_SHOP.map((it, ix) => {
-      const s = show(it.from || it.n), L = s.en || {}, o = E[it.n] || {};
-      if (o.hide) return null;
-      const fe = (o.feats || []).filter(f => f && f[0]), base = fe.length ? fe : (L.feats || []);
-      return { ...it, rank: +o.rank || ix + 1, n: o.name || it.n, tag: o.tag || it.tag, img: o.img || it.img, lead: o.lead || it.lead || L.lead || L.p || "", feats: base.slice(0, 3), featsAll: base,
-        price: o.price || it.price || "", demo: o.demo || it.demo || s.demo || "", page: it.page || s.url || "", status: o.status || it.status || "", plans: plansOf(o, it) };
-    }).filter(Boolean)).sort((a, b) => a.rank - b.rank);
-    return [...all.filter(x => x.status !== "soon"), ...all.filter(x => x.status === "soon")];
+    return productList({ AGENCY_SHOP, SHOWCASE }, EDIT.data).map(p => ({
+      ...p, featsAll: p.feats, feats: p.feats.slice(0, 3),
+    }));
   }
   const ready = () => shopItems().filter(x => x.status !== "soon");
 
@@ -193,6 +184,11 @@
     const keys = FEATURED || AGENCY_FEATURED, list = keys.map(k => work.find(w => w.key === k || w.title === k)).filter(Boolean);
     for (const w of work) { if (list.length >= 3) break; if (!list.includes(w) && w.img) list.push(w); }
     const BN = typeof AGENCY_BANNERS === "object" ? AGENCY_BANNERS : {}, WE = (EDIT.data && EDIT.data.work) || {};
+    $("#experiments").innerHTML = AGENCY_EXPERIMENTS.map(name => {
+      const project = SHOWCASE[name];
+      const banner = name === AGENCY_EXPERIMENTS[0] ? "bn-animated-login" : "bn-tic-tac-toe";
+      return `<a class="wk" href="${esc(abs(project.demo || project.url))}" target="_blank" rel="noopener"><div class="im"><img src="${img(banner)}" alt="" loading="lazy"></div><div class="bd"><h3>${esc(name)}${ic("out")}</h3><p>${esc(project.en.lead || project.en.p)}</p><small>${esc(t("liveDemo"))}</small></div></a>`;
+    }).join("");
     $("#feat").innerHTML = list.slice(0, 3).map(w => { const pic = (WE[w.key] && WE[w.key].img) || BN[w.key] || BN[w.title] || w.img; const href = w.page || (w.live && w.live[1]) || "#";
       return `<a class="wk reveal" href="${esc(href)}" target="_blank" rel="noopener"><div class="im"><img src="${img(pic)}" alt="${esc(w.title)}" loading="lazy"></div>
         <div class="bd"><small>${esc(w.kick)}</small><h3>${esc(w.title)}${ic("out")}</h3><p>${esc(w.text)}</p></div></a>`; }).join("");

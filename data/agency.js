@@ -15,7 +15,7 @@ const AGENCY = {
 };
 
 // Portfolio projects to hide from the agency (by name). The admin panel can change this.
-const AGENCY_HIDE = ["This portfolio", "Animated login & sign-up", "Tic Tac Toe: Unbeatable AI", "Online Food Ordering System", "Sakina Nest"];
+const AGENCY_HIDE = ["This portfolio", "Online Food Ordering System", "Sakina Nest"];
 
 // Rename or relink a portfolio project only on the agency site.
 const AGENCY_OVERRIDE = {
@@ -29,34 +29,29 @@ const AGENCY_FEATURED = ["Sunnah Store", "halal-gyro-spot", "AI Agent Front Desk
 
 // Products for sale. status "soon" shows the product under "Coming soon" (no checkout, a "Notify me" button instead).
 // Every field, plan and price can be changed in the admin (Projects & shop). Prices here are starting suggestions.
+const AGENCY_EXPERIMENTS = ["Animated login & sign-up", "Tic Tac Toe: Unbeatable AI"];
 const AGENCY_SHOP = [
   { n: "E-commerce Studio", from: "Sunnah Store", tag: "Online store", img: "bn-ecommerce-studio", demo: "https://sunnahstore.vercel.app/", page: "https://yeasinarafatbd.vercel.app/ecommerce-studio/",
     lead: "The complete online store behind Sunnah Store, ready for your brand: storefront, admin panel, online payments and courier tracking.",
     plans: [
+      { t: "Catalog", price: "USD 99", l: ["Branded product catalog", "Product photos, prices and options", "Orders through Messenger"] },
       { t: "Starter", price: "USD 299", d: "Live in 5 days", l: ["Storefront with your logo, colours and products", "Up to 50 products added for you", "Cash on delivery and one online payment method", "Launched on a free subdomain"] },
       { t: "Business", price: "USD 499", d: "Live in 7 days", pop: true, l: ["Everything in Starter", "Admin panel with offers and order reports", "Stripe, PayPal or SSLCommerz payments", "Your own domain and Google setup", "30 days of support"] },
-      { t: "Premium", price: "USD 899", d: "Live in 14 days", l: ["Everything in Business", "Courier booking and live tracking", "Custom pages and features", "Product SEO and speed tuning", "90 days of support"] },
     ] },
   { n: "Portfolio Studio", tag: "Portfolio website", img: "bn-portfolio-studio", demo: "https://yeasinarafatbd.vercel.app/",
     plans: [
+      { t: "Basic", price: "USD 50", l: ["One-page portfolio", "Profile, selected projects and contact details"] },
       { t: "Starter", price: "USD 99", d: "Live in 3 days", l: ["Your text, photos and projects", "Light and dark themes", "Launched on a free subdomain"] },
       { t: "Business", price: "USD 199", d: "Live in 5 days", pop: true, l: ["Everything in Starter", "Private editor to change anything yourself", "Printable résumé and case study pages", "Your own domain and Google setup"] },
       { t: "Premium", price: "USD 349", d: "Live in 10 days", l: ["Everything in Business", "Custom design touches for your brand", "SEO for your name and services", "60 days of support"] },
     ] },
-  { n: "Animated login & sign-up", tag: "UI component", img: "bn-animated-login",
+  { n: "AI Front Desk", from: "AI Agent Front Desk", tag: "AI agent", img: "bn-ai-front-desk", demo: "https://yeasinarafatbd.vercel.app/demo/ai-agent.html",
+    lead: "An AI assistant that answers customer questions, takes bookings and orders, and hands conversations over to your team.",
     plans: [
-      { t: "Source code", price: "USD 19", d: "Instant delivery", l: ["HTML, CSS and JavaScript", "Licence for one project", "Setup guide"] },
-      { t: "Branded", price: "USD 49", d: "Ready in 2 days", pop: true, l: ["Styled to your brand", "Connected to your form or backend", "Mobile-ready"] },
-      { t: "Connected", price: "USD 99", d: "Ready in 4 days", l: ["Everything in Branded", "Real sign-in with Firebase or Supabase", "Password reset and social sign-in"] },
+      { t: "Starter", price: "USD 50", l: ["Branded assistant for common customer questions"] },
+      { t: "Business", price: "USD 99", l: ["Everything in Starter", "Booking workflow and staff handoff"] },
+      { t: "Premium", price: "USD 200", l: ["Everything in Business", "Order intake and workflow setup"] },
     ] },
-  { n: "Tic Tac Toe: Unbeatable AI", tag: "Browser game", img: "bn-tic-tac-toe",
-    plans: [
-      { t: "Source code", price: "USD 29", d: "Instant delivery", l: ["Full source code", "Licence for one website", "Setup guide"] },
-      { t: "Branded", price: "USD 79", d: "Ready in 2 days", pop: true, l: ["Your name, logo and colours", "Published on your website", "Mobile-ready"] },
-      { t: "Custom", price: "USD 149", d: "Ready in 5 days", l: ["Everything in Branded", "New themes or levels", "Score board for your visitors"] },
-    ] },
-  { n: "AI Front Desk", from: "AI Agent Front Desk", tag: "AI agent", img: "bn-ai-front-desk", demo: "https://yeasinarafatbd.vercel.app/demo/ai-agent.html", status: "soon",
-    lead: "An AI assistant that answers customers, takes bookings and orders, and hands over to your team when it should. In final testing." },
 ];
 
 // Same-size banners (1600x1000) for the work cards, in each project's own colours.
