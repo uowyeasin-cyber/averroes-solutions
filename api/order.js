@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import { guard, query, readJSON, send, store, settings, siteData } from "./_lib.js";
 import { findOrder, publicView, limited } from "./_orders.js";
 
-import { paymentData, paymentView, transferAccounts } from "./_payments.js";
+import { paymentData, paymentView, transferAccounts, savedDestinations, saveDestinations } from "./_payments.js";
 
 const STATUS = ["new", "contacted", "paid", "done", "cancelled"];
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
@@ -37,6 +37,15 @@ async function orderFile(id) {
 
 export default async function handler(req, res) {
   try {
+    if (query(req).get("a") === "destinations") {
+      if (!["GET","PUT"].includes(req.method)) return send(res, 405, { error: "GET or PUT only." });
+      if (!guard(req, res, { write: req.method === "PUT" })) return;
+      if (req.method === "PUT") {
+        await saveDestinations(await readJSON(req, 4000));
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 200, { destinations: await savedDestinations() });
+    }
     if (req.method === "POST") {
       if (query(req).get("a") === "easy-life") return activateEasyLife(req, res);
       const b = await readJSON(req, 20_000);
@@ -95,6 +104,7 @@ export default async function handler(req, res) {
       const items = (await store.list("orders/")).slice(0, 300);
       const orders = (await Promise.all(items.map((i) => store.getJSON(i).then((o) => paymentView(o)).catch(() => null)))).filter(Boolean);
       const transferCurrencies = Object.fromEntries(Object.entries(transferAccounts()).map(([name, account]) => [name, account.currency]));
+      transferCurrencies["Islami Bank Bangladesh"] = "BDT";
       return send(res, 200, { orders, transferCurrencies });
     }
     if (req.method === "PATCH") {
@@ -114,10 +124,22 @@ export default async function handler(req, res) {
         const methods = catalog.paymentOptions(site.data).map((option) => option.name);
         if (old.invoice) methods.push(old.invoice.method);
         const accounts = transferAccounts();
+        let checkoutLink = link;
+        if (method === "Islami Bank Bangladesh" || method === "Credit or debit card") {
+          const saved = await savedDestinations();
+          if (method === "Islami Bank Bangladesh") {
+            if (!saved.number || !saved.recipient) return send(res, 400, { error: "Save the Islami Bank account in Payment options first." });
+            accounts[method] = { currency: "BDT", recipient: saved.recipient, number: saved.number,
+              details: [method, saved.branch ? "Branch: " + saved.branch : ""].filter(Boolean) };
+          } else {
+            checkoutLink = link || saved.cardLink;
+            if (!checkoutLink) return send(res, 400, { error: "Enter a hosted card payment link for this invoice or save one in Payment options." });
+          }
+        }
         const account = Object.hasOwn(accounts, method) ? accounts[method] : null;
         if (account && account.currency !== currency) return send(res, 400, { error: `This account accepts ${account.currency}. Enter the confirmed amount in that currency.` });
         const transferInstructions = account ? [`Recipient: ${account.recipient}`, `Account number: ${account.number}`, ...(account.details || []), `Use ${o.id} as the transfer reference if your bank allows it.`].join("\n") : "";
-        const invoice = { issuedAt: old.invoice?.issuedAt || updated, amount: Number(amount), currency, method, instructions: account ? "" : clip(instructions, 1200), transferInstructions, note: account ? clip(instructions, 1200) : "", link: clip(link, 500), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
+        const invoice = { issuedAt: old.invoice?.issuedAt || updated, amount: Number(amount), currency, method, instructions: account ? "" : clip(instructions, 1200), transferInstructions, note: account ? clip(instructions, 1200) : "", link: clip(checkoutLink, 1000), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
         const validUrl = (value) => !value || /^https:\/\/[^\s]+$/i.test(value);
         if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(amount)) || !(invoice.amount > 0) ||
             !["USD", "MYR", "BDT"].includes(currency) || !methods.includes(method) || !validUrl(invoice.link) || !validUrl(invoice.qr) ||

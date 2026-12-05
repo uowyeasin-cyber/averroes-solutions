@@ -417,6 +417,31 @@
           <button class="btn small" data-shift="1" aria-label="Move down" ${i < options.length - 1 ? "" : "disabled"}>↓</button>
           <button class="btn small" data-remove>Remove</button></div></div>`).join("")}
         <p class="muted">Publish to apply changes to the live site.</p></div>`;
+      $("#view").insertAdjacentHTML("afterbegin", `<form class="panel" id="destinationSettings"><h2>Islami Bank &amp; card payments</h2>
+        <fieldset disabled><div class="grid2">
+        <label class="f">Account holder<input class="t" name="recipient" maxlength="120"></label>
+        <label class="f">Bank transfer account number<input class="t" name="number" inputmode="numeric" maxlength="50"></label>
+        <label class="f">Branch (optional)<input class="t" name="branch" maxlength="120"></label>
+        <label class="f">Hosted card payment link<input class="t" name="cardLink" type="url" maxlength="1000" placeholder="https://"></label>
+        </div><button class="btn primary">Save payment details</button></fieldset>
+        <p class="muted" role="status">Loading saved details…</p></form>`);
+      const form = $("#destinationSettings"), status = $("[role=status]", form);
+      api("order?a=destinations").then(({ destinations }) => {
+        for (const input of form.querySelectorAll("input")) input.value = destinations[input.name] || "";
+        form.querySelector("fieldset").disabled = false;
+        status.textContent = "Save details here, then enable the method below and publish.";
+      }).catch(err => { status.textContent = err.message; });
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const payload = Object.fromEntries(new FormData(form));
+        const fieldset = form.querySelector("fieldset");
+        fieldset.disabled = true;
+        try {
+          await api("order?a=destinations", { method: "PUT", body: payload });
+          status.textContent = "Payment details saved.";
+        } catch (err) { status.textContent = err.message; }
+        finally { fieldset.disabled = false; }
+      };
       $("#addPayment").onclick = () => { options.push({ name: "", note: "", enabled: false }); setDirty(); VIEWS.payments(); $$('[data-field="name"]').at(-1)?.focus(); };
       $$("[data-payment]").forEach(row => {
         const i = Number(row.dataset.payment);

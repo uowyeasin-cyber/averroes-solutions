@@ -70,6 +70,8 @@ function paymentOptions(data) {
     ["DuitNow merchant QR", "Request a QR invoice for Malaysia.", false],
     ["bKash Merchant", "Request a merchant invoice for Bangladesh.", false],
     ["Hosted checkout", "Request a secure payment link.", false],
+    ["Islami Bank Bangladesh", "Bank transfer in Bangladesh (BDT).", false],
+    ["Credit or debit card", "Pay through the secure link on your invoice.", false],
     ["BRAC Bank transfer", "Bank transfer in Bangladesh (BDT).", true],
     ["RHB bank transfer", "Bank transfer in Malaysia (MYR).", true],
     ["Maybank bank transfer", "Bank transfer in Malaysia (MYR).", true],

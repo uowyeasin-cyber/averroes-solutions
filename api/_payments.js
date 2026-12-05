@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { config } from "./_lib.js";
+import { config, store } from "./_lib.js";
 
 export function paymentData(order, details) {
   if (details === undefined && !order.paymentRecord) return {};
@@ -32,4 +32,24 @@ export function transferAccounts() {
   } catch {
     return {};
   }
+}
+
+const destinationId = "admin-payment-destinations";
+
+export async function savedDestinations() {
+  const [latest] = await store.list("payment-settings/");
+  if (!latest) return {};
+  const record = await store.getJSON(latest);
+  return paymentData({ id: destinationId, paymentRecord: record.paymentRecord });
+}
+
+export async function saveDestinations(input) {
+  const clean = (key, max) => String(input[key] ?? "").trim().slice(0, max);
+  const bank = { recipient: clean("recipient", 120), number: clean("number", 50), branch: clean("branch", 120), cardLink: clean("cardLink", 1000) };
+  if ((bank.recipient || bank.number || bank.branch) && (!bank.recipient || !/^[0-9][0-9 -]{4,48}[0-9]$/.test(bank.number))) {
+    throw Object.assign(new Error("Enter the account holder and bank transfer account number."), { status: 400 });
+  }
+  if (bank.cardLink && !/^https:\/\/[^\s]+$/i.test(bank.cardLink)) throw Object.assign(new Error("Enter an HTTPS payment link."), { status: 400 });
+  const paymentRecord = paymentData({ id: destinationId }, bank);
+  await store.put(`payment-settings/${Date.now()}-${crypto.randomUUID()}.json`, JSON.stringify({ paymentRecord }), "application/json");
 }
