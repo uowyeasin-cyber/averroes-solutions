@@ -131,7 +131,7 @@
       <div class="bd"><span class="tg">${esc(p.tag)}${soon ? ` <span class="sn">${esc(t("soonTag"))}</span>` : ""}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p>
         ${soon || !p.feats.length ? "" : `<ul>${p.feats.map(f => `<li>${ic("check")}<span>${esc(f[0])}${f[1] ? `<span class="muted"> · ${esc(f[1])}</span>` : ""}</span></li>`).join("")}</ul>`}
         <div class="ft">${soon ? "" : `<div class="price">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
-          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || "Free live demo")}</a>` : ""}${p.freeOnly ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? "Tournament & certification pass" : t("shopBuy"))}</button>`}</div></div>
+          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || "Free live demo")}</a>` : ""}${p.freeApp ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? "Tournament & certification pass" : t("shopBuy"))}</button>`}</div></div>
       </div></article>`; };
   function renderShop() {
     const items = shopItems(), now = items.filter(x => x.status !== "soon"), soon = items.filter(x => x.status === "soon");
