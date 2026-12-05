@@ -133,7 +133,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--bg-3)}
 .sl-info .tg{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
 .sl-info h3{font-size:clamp(20px,2vw,24px);letter-spacing:-.03em;margin-top:4px}
 .sl-info p{color:var(--mute);font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.sl-pr{flex:none;text-align:right}.sl-pr small{display:block;font-size:12px;color:var(--faint)}.sl-pr b{font-size:26px;font-weight:700;letter-spacing:-.03em}
+.free-label{display:block;color:#8eeac7;font-size:13px;margin-bottom:4px}.sl-pr{flex:none;text-align:right}.sl-pr small{display:block;font-size:12px;color:var(--faint)}.sl-pr b{font-size:26px;font-weight:700;letter-spacing:-.03em}
 .sl-acts{display:flex;gap:10px;padding:14px 22px 22px}
 .sl-acts .btn{flex:1;justify-content:center}
 .sl-arrow{position:absolute;top:calc(40px + (100% - 40px) * .3);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.88);color:#0B1020;box-shadow:0 8px 20px -8px rgba(0,0,0,.35);backdrop-filter:blur(6px);cursor:pointer;opacity:0;transition:opacity .25s,transform .25s}
@@ -224,9 +224,9 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--bg-3)}
 .spot li{display:flex;gap:12px;align-items:flex-start;color:var(--on-dark)}
 .spot li svg{color:#7BE3B6;margin-top:3px}
 .spot li b{color:#fff;font-weight:600}
-.plans3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}
-.plans3 button{all:unset;cursor:pointer;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:grid;gap:4px;transition:border-color .2s,background .2s}
-.plans3 button:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+.plans3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:28px}
+.plans3 button,.plans3 .spot-free{all:unset;cursor:pointer;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:grid;gap:4px;transition:border-color .2s,background .2s}
+.plans3 button:hover,.plans3 .spot-free:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
 .plans3 small{font-size:12px;color:var(--on-dark-2)}.plans3 b{font-size:18px;color:#fff}
 .plans3 .pop{border-color:#8EA0FF;background:rgba(112,136,255,.14)}
 .spot .ctas .btn:not(.solid){background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
