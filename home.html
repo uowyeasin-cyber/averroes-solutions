@@ -337,6 +337,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--bg-3)}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 
 /* work */
+.project-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 28px}.project-group{scroll-margin-top:110px}.project-group + .project-group{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}.project-group h4{font-size:clamp(20px,2.5vw,26px);margin:0 0 14px}
 .works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .wk{display:block;text-decoration:none;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--panel);transition:transform .3s var(--ease),box-shadow .3s}
 .wk:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
@@ -707,7 +708,7 @@ footer .logo .wm{height:52px}
       <div class="sh"><div><span class="eyebrow" data-i="workEyebrow">Recent work</span><h2 data-h="work"></h2></div><p class="lead" data-i="workLead"></p></div>
       <div class="works" id="feat"></div>
       <div class="center"><a class="btn" href="#projects">Projects &amp; experiments</a></div>
-      <div id="projects" style="scroll-margin-top:100px"><h3>Projects &amp; experiments</h3><div class="works" id="experiments"></div></div>
+      <div id="projects" style="scroll-margin-top:100px"><h3>Projects &amp; experiments</h3><div id="experiments"></div></div>
       <div class="center"><a class="btn" id="allProjects" href="#" target="_blank" rel="noopener"><span data-i="allProjects">See all projects</span><svg class="i arr" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
     </div>
   </section>

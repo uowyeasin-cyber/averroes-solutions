@@ -184,7 +184,7 @@
     const keys = FEATURED || AGENCY_FEATURED, list = keys.map(k => work.find(w => w.key === k || w.title === k)).filter(Boolean);
     for (const w of work) { if (list.length >= 3) break; if (!list.includes(w) && w.img) list.push(w); }
     const BN = typeof AGENCY_BANNERS === "object" ? AGENCY_BANNERS : {}, WE = (EDIT.data && EDIT.data.work) || {};
-    $("#experiments").innerHTML = AGENCY_PROJECTS.map(project => {
+    const projectCard = project => {
       const details = SHOWCASE[project.name];
       const entry = work.find(w => w.title === project.name);
       const href = project.url || details?.demo || entry?.live?.[1] || details?.url;
@@ -192,7 +192,14 @@
       const description = project.description || details?.en?.lead || entry?.text || "";
       const cover = project.image || entry?.img;
       return `<a class="wk" href="${esc(abs(href))}" target="_blank" rel="noopener">${cover ? `<div class="im"><img src="${img(cover)}" alt="" loading="lazy"></div>` : `<div class="im project-cover">${ic("out")}<strong>${esc(project.name)}</strong></div>`}<div class="bd"><small>${esc(label)}</small><h3>${esc(project.name)}${ic("out")}</h3><p>${esc(description)}</p><small>${project.source ? "View repository" : "Open project"}</small></div></a>`;
-    }).join("");
+    };
+    const groups = [["apps", "Apps"], ["websites", "Websites"], ["other", "Other projects & experiments"]]
+      .map(([id, title]) => ({ id: `projects-${id}`, title, projects: AGENCY_PROJECTS.filter(project => project.category === id) }))
+      .filter(group => group.projects.length);
+    $("#experiments").innerHTML = `<nav class="project-nav" aria-label="Project categories">${groups.map(group =>
+      `<a class="btn sm" href="#${group.id}">${group.title}</a>`).join("")}</nav>` + groups.map(group =>
+      `<section class="project-group" id="${group.id}" aria-labelledby="${group.id}-title"><h4 id="${group.id}-title">${group.title}</h4><div class="works">${group.projects.map(projectCard).join("")}</div></section>`
+    ).join("");
     $("#feat").innerHTML = list.slice(0, 3).map(w => { const pic = (WE[w.key] && WE[w.key].img) || BN[w.key] || BN[w.title] || w.img; const href = w.page || (w.live && w.live[1]) || "#";
       return `<a class="wk reveal" href="${esc(href)}" target="_blank" rel="noopener"><div class="im"><img src="${img(pic)}" alt="${esc(w.title)}" loading="lazy"></div>
         <div class="bd"><small>${esc(w.kick)}</small><h3>${esc(w.title)}${ic("out")}</h3><p>${esc(w.text)}</p></div></a>`; }).join("");

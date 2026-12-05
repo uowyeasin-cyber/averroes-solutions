@@ -24,20 +24,20 @@ const AGENCY_OVERRIDE = {
 const AGENCY_PRODUCTS = ["Amalnama", "Averroes Code"];
 
 const AGENCY_PROJECTS = [
-  { name: "Averroes Code", image: "bn-averroes-code", url: "https://uowyeasin-cyber.github.io/averroes-code/" },
-  { name: "Amalnama", image: "bn-amalnama" },
-  { name: "Super Note", image: "dev-super-note", label: "Prototype · Android beta in development", description: "An AI notes and reminders assistant with a free clickable demo.", url: "https://yeasinarafatbd.vercel.app/super-note/" },
-  { name: "Login Interface", image: "bn-project-login-interface", label: "Android experiment", description: "A login interface and Android development experiment.", url: "https://github.com/uowyeasin-cyber/login-interface", source: true },
-  { name: "Online Food Ordering System", label: "University project", image: "dev-food-ordering", description: "A Java OOP application and companion website prototype.", url: "https://github.com/uowyeasin-cyber/OnlineFoodOrderingSystem", source: true },
-  { name: "Spring Boot API", image: "bn-project-spring-boot-api", label: "Java experiment", description: "A small Spring Boot REST API practice project.", url: "https://github.com/uowyeasin-cyber/java-spring-boot", source: true },
-  { name: "GitHub Pages project", image: "bn-project-github-pages", label: "Hosting & releases", description: "GitHub Pages repository and distribution site for Averroes Code.", url: "https://github.com/uowyeasin-cyber/uowyeasin-cyber.github.io", source: true },
-  { name: "Sunnah Store", label: "Personal business website", image: "dev-sunnah", url: "https://sunnahstore.vercel.app/" },
-  { name: "Yeasin Arafat Portfolio", label: "Personal website", image: "dev-portfolio", description: "A portfolio of software, design and client work.", url: "https://yeasinarafatbd.vercel.app/" },
-  { name: "DS Trad", image: "bn-project-ds-trad", label: "Personal business website", description: "A supplier, reseller and commerce integration project.", url: "https://dstrad.vercel.app/" },
-  { name: "Store App Demo", image: "bn-project-store-app-demo", label: "Storefront demo", description: "A standalone demo storefront for testing store layouts.", url: "https://store-app-demo-five.vercel.app/" },
-  { name: "Amalnama Push", image: "bn-project-amalnama-push", label: "App infrastructure", description: "The companion deployment for Amalnama notifications.", url: "https://amalnama-push.vercel.app/" },
-  { name: "Animated login & sign-up", image: "bn-animated-login" },
-  { name: "Tic Tac Toe: Unbeatable AI", image: "bn-tic-tac-toe" },
+  { name: "Averroes Code", category: "apps", image: "bn-averroes-code", url: "https://uowyeasin-cyber.github.io/averroes-code/" },
+  { name: "Amalnama", category: "apps", image: "bn-amalnama" },
+  { name: "Super Note", category: "apps", image: "dev-super-note", label: "Prototype · Android beta in development", description: "An AI notes and reminders assistant with a free clickable demo.", url: "https://yeasinarafatbd.vercel.app/super-note/" },
+  { name: "Login Interface", category: "other", image: "bn-project-login-interface", label: "Android experiment", description: "A login interface and Android development experiment.", url: "https://github.com/uowyeasin-cyber/login-interface", source: true },
+  { name: "Online Food Ordering System", category: "other", label: "University project", image: "dev-food-ordering", description: "A Java OOP application and companion website prototype.", url: "https://github.com/uowyeasin-cyber/OnlineFoodOrderingSystem", source: true },
+  { name: "Spring Boot API", category: "other", image: "bn-project-spring-boot-api", label: "Java experiment", description: "A small Spring Boot REST API practice project.", url: "https://github.com/uowyeasin-cyber/java-spring-boot", source: true },
+  { name: "GitHub Pages project", category: "other", image: "bn-project-github-pages", label: "Hosting & releases", description: "GitHub Pages repository and distribution site for Averroes Code.", url: "https://github.com/uowyeasin-cyber/uowyeasin-cyber.github.io", source: true },
+  { name: "Sunnah Store", category: "websites", label: "Personal business website", image: "sunnah-store-live-product", url: "https://sunnahstore.vercel.app/" },
+  { name: "Yeasin Arafat Portfolio", category: "websites", label: "Personal website", image: "dev-portfolio", description: "A portfolio of software, design and client work.", url: "https://yeasinarafatbd.vercel.app/" },
+  { name: "DS Trad", category: "websites", image: "bn-project-ds-trad", label: "Personal business website", description: "A supplier, reseller and commerce integration project.", url: "https://dstrad.vercel.app/" },
+  { name: "Store App Demo", category: "websites", image: "bn-project-store-app-demo", label: "Storefront demo", description: "A standalone demo storefront for testing store layouts.", url: "https://store-app-demo-five.vercel.app/" },
+  { name: "Amalnama Push", category: "other", image: "bn-project-amalnama-push", label: "App infrastructure", description: "The companion deployment for Amalnama notifications.", url: "https://amalnama-push.vercel.app/" },
+  { name: "Animated login & sign-up", category: "other", image: "bn-animated-login" },
+  { name: "Tic Tac Toe: Unbeatable AI", category: "other", image: "bn-tic-tac-toe" },
 ];
 // Case studies shown large, in this order (software by name, brand work by slug).
 const AGENCY_FEATURED = ["Sunnah Store", "halal-gyro-spot", "AI Agent Front Desk"];
@@ -76,7 +76,7 @@ const AGENCY_SHOP = [
 ];
 
 // Same-size banners (1600x1000) for the work cards, in each project's own colours.
-const AGENCY_BANNERS = { "Sunnah Store": "bn-ecommerce-studio", "halal-gyro-spot": "bn-halal-gyro-spot", "AI Agent Front Desk": "bn-ai-front-desk" };
+const AGENCY_BANNERS = { "Sunnah Store": "sunnah-store-live-product", "halal-gyro-spot": "bn-halal-gyro-spot", "AI Agent Front Desk": "bn-ai-front-desk" };
 
 // How a project runs. The order is real: each step needs the one before it.
 const AGENCY_PROCESS = [
