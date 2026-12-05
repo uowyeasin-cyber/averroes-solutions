@@ -34,23 +34,23 @@ const AGENCY_SHOP = [
   { n: "E-commerce Studio", from: "Sunnah Store", tag: "Online store", img: "bn-ecommerce-studio", demo: "https://sunnahstore.vercel.app/", page: "https://yeasinarafatbd.vercel.app/ecommerce-studio/",
     lead: "The online store behind Sunnah Store, with catalog, checkout and courier options depending on your plan.",
     plans: [
-      { t: "Starter", price: "USD 50", d: "Quick catalog setup", l: ["Your logo and colours", "Up to 5 products", "Messenger order button"] },
+      { t: "Starter", price: "USD 49", d: "Quick catalog setup", l: ["Your logo and colours", "Up to 5 products", "Messenger order button"] },
       { t: "Business", price: "USD 99", d: "Storefront setup", pop: true, l: ["Everything in Starter", "Up to 20 products", "Shopping cart and cash-on-delivery checkout", "Product and order admin"] },
-      { t: "Premium", price: "USD 150", d: "Store with integrations", l: ["Everything in Business", "Up to 50 products", "One supported online payment method", "One supported courier integration"] },
+      { t: "Premium", price: "USD 149", d: "Store with integrations", l: ["Everything in Business", "Up to 50 products", "One supported online payment method", "One supported courier integration"] },
     ] },
   { n: "Portfolio Studio", tag: "Portfolio website", img: "bn-portfolio-studio", demo: "https://yeasinarafatbd.vercel.app/",
     lead: "A responsive portfolio website for showcasing your work, with optional case studies, résumé and a private editor.",
     plans: [
-      { t: "Starter", price: "USD 50", d: "Quick one-page setup", l: ["Profile, selected work and contact details", "Up to 3 projects", "Responsive layout on a hosted subdomain"] },
+      { t: "Starter", price: "USD 49", d: "Quick one-page setup", l: ["Profile, selected work and contact details", "Up to 3 projects", "Responsive layout on a hosted subdomain"] },
       { t: "Business", price: "USD 99", d: "Expanded portfolio", pop: true, l: ["Everything in Starter", "Up to 6 projects and 2 case study pages", "Printable résumé", "Basic search metadata"] },
-      { t: "Premium", price: "USD 150", d: "Editable portfolio", l: ["Everything in Business", "Private editor with version history", "Light and dark themes", "Connect your existing domain"] },
+      { t: "Premium", price: "USD 149", d: "Editable portfolio", l: ["Everything in Business", "Private editor with version history", "Light and dark themes", "Connect your existing domain"] },
     ] },
   { n: "AI Front Desk", from: "AI Agent Front Desk", tag: "AI agent", img: "bn-ai-front-desk", demo: "https://yeasinarafatbd.vercel.app/demo/ai-agent.html",
     lead: "An AI assistant for customer questions, bookings, orders and staff handoff, depending on your plan.",
     plans: [
-      { t: "Starter", price: "USD 50", d: "Quick FAQ setup", l: ["Branded web chat", "Answers from up to 10 FAQs", "One language"] },
+      { t: "Starter", price: "USD 49", d: "Quick FAQ setup", l: ["Branded web chat", "Answers from up to 10 FAQs", "One language"] },
       { t: "Business", price: "USD 99", d: "Booking setup", pop: true, l: ["Everything in Starter", "Up to 30 FAQs", "Booking enquiry flow", "Staff handoff"] },
-      { t: "Premium", price: "USD 150", d: "Order workflow setup", l: ["Everything in Business", "Order intake", "English and Bangla", "One supported workflow integration"] },
+      { t: "Premium", price: "USD 149", d: "Order workflow setup", l: ["Everything in Business", "Order intake", "English and Bangla", "One supported workflow integration"] },
     ] },
 ];
 

@@ -164,19 +164,20 @@
     const row = names.map(n => `<span>${esc(n)}</span>`).join("");
     $("#track").innerHTML = row + row;
   }
-  const priceFor = slug => {
-    const own = SERVICES.find(s => s.go === slug); if (own && own.price) return own.price.replace(/^From\s+/i, "");
-    const map = { "app-development": "apps", "website-development": "dev", "ecommerce-website": "dev", "ui-ux-design": "uiux", "seo-services": "seo", "ai-automation": "ai", "portfolio-website": "dev", "logo-design": "design", "menu-design": "design", "led-menu-board": "design", "social-media-design": "design", "video-editing": "design" };
-    const k = map[slug], p = k && PACKAGES[k] && PACKAGES[k][0];
-    return p && p.price ? p.price.replace(/^From\s+/i, "") : "";
+  const servicePackage = {
+    "app-development": "apps", "website-development": "dev", "ecommerce-website": "dev",
+    "ui-ux-design": "uiux", "seo-services": "seo", "ai-automation": "ai", "portfolio-website": "dev",
+    "logo-design": "design", "menu-design": "design", "led-menu-board": "design", "social-media-design": "design", "video-editing": "design",
   };
   function renderServices() {
     const main = SERVICES.slice(0, 6), rest = SERVICES.slice(6);
     $("#svcMore").innerHTML = rest.length ? `<span>${esc(t("alsoDo"))}</span>` + rest.map(s => ONLINE && s.go ? `<a href="/services/${esc(s.go)}">${esc(s.t)}</a>` : `<a href="#quote" data-pick="${esc(s.t)}">${esc(s.t)}</a>`).join("") : "";
-    $("#bento").innerHTML = main.map(s => { const pr = priceFor(s.go);
-      return `<a class="svr reveal" href="#quote" data-pick="${esc(s.t)}"><span class="ic"><svg viewBox="0 0 24 24">${s.i}</svg></span>
+    $("#bento").innerHTML = main.map(s => { const category = servicePackage[s.go];
+      const plans = PACKAGES[category] || [];
+      const prices = plans.map(p => p.price?.replace(/^From\s+/i, "")).filter(p => priceNum(p) != null);
+      return `<a class="svr reveal" href="${category ? "#pricing" : "#quote"}" ${category ? `data-t="${esc(category)}"` : `data-pick="${esc(s.t)}"`}><span class="ic"><svg viewBox="0 0 24 24">${s.i}</svg></span>
         <div><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p></div>
-        ${pr ? `<span class="pr"><small>${esc(t("from"))}</small><b>${esc(pr)}</b></span>` : `<span class="pr"><small>${esc(t("shopPrice"))}</small><b>${esc(t("shopAsk"))}</b></span>`}
+        ${prices.length ? `<span class="pr"><b>Free consultation</b><small>${esc(prices.join(" · "))}</small></span>` : ""}
         <span class="go">${ic("arr")}</span></a>`;
     }).join("");
   }
@@ -246,7 +247,7 @@
       return `<article class="plan ${p.pop ? "pop" : ""}" style="--i:${PACKAGES[tab].indexOf(p)}"><span class="tag">${esc(p.pop ? t("popular") : p.d)}</span><h3>${esc(p.t)}</h3><p>${esc(p.f)}</p>
         <div class="amt">${m ? `<small>${esc(t("from"))}</small>${esc(m[1])}` : esc(p.price || "Custom quote")}</div>
         <ul>${p.l.map(x => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul>
-        <a class="btn ${p.pop ? "solid" : ""}" href="#quote" data-pick="${esc(PACKAGE_TABS[tab] + " · " + p.t)}">${esc(t("choose"))}${ic("arr", "i arr")}</a></article>`;
+        <a class="btn ${p.pop ? "solid" : ""}" href="#quote" data-pick="${esc(PACKAGE_TABS[tab] + " · " + p.t)}">${esc(p.price === "Free" ? "Request free consultation" : t("choose"))}${ic("arr", "i arr")}</a></article>`;
     }).join("");
   }
   function movePill() {
