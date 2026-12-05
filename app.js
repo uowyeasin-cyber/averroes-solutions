@@ -83,7 +83,7 @@
             <button class="sl-im" type="button" data-buy="${esc(p.n)}" tabindex="-1" aria-label="${esc(p.n)}"><span class="pic"><img src="${img(p.img)}" alt="${esc(p.n)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span><span class="badge"><i></i>${esc(t("slReady"))}</span></button>
             <div class="sl-info"><div><span class="tg">${esc(p.tag)}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p></div>
               <div class="sl-pr"><small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b></div></div>
-            <div class="sl-acts"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(t("liveDemo"))}</a>` : ""}</div>
+            <div class="sl-acts"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(p.n === "Portfolio Studio" ? "Free live demo" : t("liveDemo"))}</a>` : ""}</div>
           </article>`; }).join("")}</div>
         ${n > 1 ? `<button class="sl-arrow prev" type="button" data-sl="-1" aria-label="${esc(t("slPrev"))}">${ic("left")}</button><button class="sl-arrow next" type="button" data-sl="1" aria-label="${esc(t("slNext"))}">${ic("right")}</button>` : ""}
       </div>
