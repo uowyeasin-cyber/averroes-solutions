@@ -15,15 +15,30 @@ const AGENCY = {
 };
 
 // Portfolio projects to hide from the agency (by name). The admin panel can change this.
-const AGENCY_HIDE = ["This portfolio", "Online Food Ordering System", "Sakina Nest"];
+const AGENCY_HIDE = ["Sakina Nest"];
 
-// Rename or relink a portfolio project only on the agency site.
 const AGENCY_OVERRIDE = {
-  "Super Note": { n: "Easy Life", link: ["See plans & live demo", "/easy-life/"] },
+  "This portfolio": { k: "Personal website" },
 };
 
-// Our own products, in this order.
-const AGENCY_PRODUCTS = ["Amalnama", "Averroes Code", "Easy Life"];
+const AGENCY_PRODUCTS = ["Amalnama", "Averroes Code"];
+
+const AGENCY_PROJECTS = [
+  { name: "Averroes Code", image: "bn-averroes-code", url: "https://uowyeasin-cyber.github.io/averroes-code/" },
+  { name: "Amalnama", image: "bn-amalnama" },
+  { name: "Super Note", image: "dev-super-note", label: "Prototype · Android beta in development", description: "An AI notes and reminders assistant with a free clickable demo.", url: "https://yeasinarafatbd.vercel.app/super-note/" },
+  { name: "Login Interface", label: "Android experiment", description: "A login interface and Android development experiment.", url: "https://github.com/uowyeasin-cyber/login-interface", source: true },
+  { name: "Online Food Ordering System", label: "University project", image: "dev-food-ordering", description: "A Java OOP application and companion website prototype.", url: "https://github.com/uowyeasin-cyber/OnlineFoodOrderingSystem", source: true },
+  { name: "Spring Boot API", label: "Java experiment", description: "A small Spring Boot REST API practice project.", url: "https://github.com/uowyeasin-cyber/java-spring-boot", source: true },
+  { name: "GitHub Pages project", label: "Hosting & releases", description: "GitHub Pages repository and distribution site for Averroes Code.", url: "https://github.com/uowyeasin-cyber/uowyeasin-cyber.github.io", source: true },
+  { name: "Sunnah Store", label: "Personal business website", image: "dev-sunnah", url: "https://sunnahstore.vercel.app/" },
+  { name: "Yeasin Arafat Portfolio", label: "Personal website", image: "dev-portfolio", description: "A portfolio of software, design and client work.", url: "https://yeasinarafatbd.vercel.app/" },
+  { name: "DS Trad", label: "Personal business website", description: "A supplier, reseller and commerce integration project.", url: "https://dstrad.vercel.app/" },
+  { name: "Store App Demo", label: "Storefront demo", description: "A standalone demo storefront for testing store layouts.", url: "https://store-app-demo-five.vercel.app/" },
+  { name: "Amalnama Push", label: "App infrastructure", description: "The companion deployment for Amalnama notifications.", url: "https://amalnama-push.vercel.app/" },
+  { name: "Animated login & sign-up", image: "bn-animated-login" },
+  { name: "Tic Tac Toe: Unbeatable AI", image: "bn-tic-tac-toe" },
+];
 // Case studies shown large, in this order (software by name, brand work by slug).
 const AGENCY_FEATURED = ["Sunnah Store", "halal-gyro-spot", "AI Agent Front Desk"];
 
@@ -53,6 +68,12 @@ const AGENCY_SHOP = [
       { t: "Business", price: "USD 99", d: "Chatbot and request routing", pop: true, l: ["Everything in Starter", "Up to 30 FAQs", "Request intake and routing", "Staff handoff"] },
       { t: "Premium", price: "USD 149", d: "Connected automation", l: ["Everything in Business", "English and Bangla", "One supported workflow integration"] },
     ] },
+  { n: "Amalnama", tag: "Free app", img: "bn-amalnama", demo: "https://uowyeasin-cyber.github.io/AmalnamaForever/", freeApp: true,
+    lead: "A free Islamic companion with prayer times, Quran and hadith, and offline access.",
+    plans: [{ t: "Premium annual", price: "USD 10 / year", d: "Optional upgrade request", l: ["The core app remains free", "We confirm premium availability and features before invoicing"] }] },
+  { n: "Averroes Code", tag: "Free app", img: "bn-averroes-code", demo: "https://uowyeasin-cyber.github.io/averroes-code/", freeApp: true,
+    lead: "A free offline code editor and compiler with programming courses.",
+    plans: [{ t: "Premium annual", price: "USD 10 / year", d: "Optional upgrade request", l: ["The core editor and existing learning content remain free", "We confirm premium availability and features before invoicing"] }] },
 ];
 
 // Same-size banners (1600x1000) for the work cards, in each project's own colours.

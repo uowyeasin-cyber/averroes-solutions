@@ -33,7 +33,7 @@
   const show = n => SHOWCASE[n] || {};
   function buildData() {
     const dev = DEV.filter(d => !HIDE.includes(d.n)).map(d => ({ ...d, ...(AGENCY_OVERRIDE[d.n] || {}) }));
-    const software = dev.filter(d => !AGENCY_PRODUCTS.includes(d.n)).map(d => {
+    const software = dev.map(d => {
       const s = show(d.n);
       return { type: "software", key: d.n, title: d.n, kick: d.k, text: d.p, list: d.l || [], tags: d.tags || [], img: d.img || s.cover, accent: s.accent,
         live: d.link ? [d.link[0], abs(d.link[1])] : null, page: s.url || null };
@@ -82,8 +82,8 @@
           return `<article class="sl-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} ${esc(t("slOf"))} ${n}: ${esc(p.n)}">
             <button class="sl-im" type="button" data-buy="${esc(p.n)}" tabindex="-1" aria-label="${esc(p.n)}"><span class="pic"><img src="${img(p.img)}" alt="${esc(p.n)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span><span class="badge"><i></i>${esc(t("slReady"))}</span></button>
             <div class="sl-info"><div><span class="tg">${esc(p.tag)}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p></div>
-              <div class="sl-pr">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>Live demo</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div></div>
-            <div class="sl-acts"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc("Free live demo")}</a>` : ""}</div>
+              <div class="sl-pr">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div></div>
+            <div class="sl-acts"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? "Request Premium" : t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${p.freeApp ? "Use free" : "Free live demo"}</a>` : ""}</div>
           </article>`; }).join("")}</div>
         ${n > 1 ? `<button class="sl-arrow prev" type="button" data-sl="-1" aria-label="${esc(t("slPrev"))}">${ic("left")}</button><button class="sl-arrow next" type="button" data-sl="1" aria-label="${esc(t("slNext"))}">${ic("right")}</button>` : ""}
       </div>
@@ -130,8 +130,8 @@
       <button class="im" type="button" data-buy="${esc(p.n)}" aria-label="${esc(p.n)}"><img src="${img(p.img)}" alt="${esc(p.n)}" loading="lazy"></button>
       <div class="bd"><span class="tg">${esc(p.tag)}${soon ? ` <span class="sn">${esc(t("soonTag"))}</span>` : ""}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p>
         ${soon || !p.feats.length ? "" : `<ul>${p.feats.map(f => `<li>${ic("check")}<span>${esc(f[0])}${f[1] ? `<span class="muted"> · ${esc(f[1])}</span>` : ""}</span></li>`).join("")}</ul>`}
-        <div class="ft">${soon ? "" : `<div class="price">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>Live demo</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
-          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">Free live demo</a>` : ""}<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : t("shopBuy"))}</button></div></div>
+        <div class="ft">${soon ? "" : `<div class="price">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
+          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${p.freeApp ? "Use free" : "Free live demo"}</a>` : ""}<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? "Request Premium" : t("shopBuy"))}</button></div></div>
       </div></article>`; };
   function renderShop() {
     const items = shopItems(), now = items.filter(x => x.status !== "soon"), soon = items.filter(x => x.status === "soon");
@@ -152,8 +152,8 @@
         <span class="eyebrow">${esc(t("spotEyebrow"))} · ${esc(p.tag)}</span>
         <h2>${esc(p.n)}</h2><p class="lead">${esc(p.lead)}</p>
         ${feats.length ? `<ul>${feats.map(f => `<li>${ic("check")}<span><b>${esc(f[0])}</b>${f[1] ? " " + esc(f[1]) : ""}</span></li>`).join("")}</ul>` : ""}
-        <div class="plans3" aria-label="${esc(t("spotPlans"))}">${p.demo ? `<a class="spot-free" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>Live demo</small><b>Free</b><small>Try before buying</small></a>` : ""}${p.plans.slice(0, 3).map((x, i) => `<button type="button" class="${x.pop ? "pop" : ""}" data-buy="${esc(p.n)}" data-pl="${i}"><small>${esc(x.t)}${x.pop ? " · " + esc(t("popular")) : ""}</small><b>${esc(x.price || t("shopAsk"))}</b><small>${esc(x.d || "")}</small></button>`).join("")}</div>
-        <div class="ctas"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t("spotTry"))}${ic("out", "i arr")}</a>` : ""}</div>
+        <div class="plans3" aria-label="${esc(t("spotPlans"))}">${p.demo ? `<a class="spot-free" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b><small>Try before buying</small></a>` : ""}${p.plans.slice(0, 3).map((x, i) => `<button type="button" class="${x.pop ? "pop" : ""}" data-buy="${esc(p.n)}" data-pl="${i}"><small>${esc(x.t)}${x.pop ? " · " + esc(t("popular")) : ""}</small><b>${esc(x.price || t("shopAsk"))}</b><small>${esc(x.d || "")}</small></button>`).join("")}</div>
+        <div class="ctas"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? "Request Premium" : t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t("spotTry"))}${ic("out", "i arr")}</a>` : ""}</div>
       </div>
       <button class="shot" type="button" data-buy="${esc(p.n)}" aria-label="${esc(p.n)}" style="all:unset;cursor:pointer;display:block;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.8);background:#111"><img src="${img(p.img)}" alt="${esc(p.n)}" loading="lazy" style="display:block;width:100%;aspect-ratio:16/10;object-fit:cover"></button>`;
   }
@@ -184,10 +184,14 @@
     const keys = FEATURED || AGENCY_FEATURED, list = keys.map(k => work.find(w => w.key === k || w.title === k)).filter(Boolean);
     for (const w of work) { if (list.length >= 3) break; if (!list.includes(w) && w.img) list.push(w); }
     const BN = typeof AGENCY_BANNERS === "object" ? AGENCY_BANNERS : {}, WE = (EDIT.data && EDIT.data.work) || {};
-    $("#experiments").innerHTML = AGENCY_EXPERIMENTS.map(name => {
-      const project = SHOWCASE[name];
-      const banner = name === AGENCY_EXPERIMENTS[0] ? "bn-animated-login" : "bn-tic-tac-toe";
-      return `<a class="wk" href="${esc(abs(project.demo || project.url))}" target="_blank" rel="noopener"><div class="im"><img src="${img(banner)}" alt="" loading="lazy"></div><div class="bd"><h3>${esc(name)}${ic("out")}</h3><p>${esc(project.en.lead || project.en.p)}</p><small>${esc(t("liveDemo"))}</small></div></a>`;
+    $("#experiments").innerHTML = AGENCY_PROJECTS.map(project => {
+      const details = SHOWCASE[project.name];
+      const entry = work.find(w => w.title === project.name);
+      const href = project.url || details?.demo || entry?.live?.[1] || details?.url;
+      const label = project.label || entry?.kick || "Project demo";
+      const description = project.description || details?.en?.lead || entry?.text || "";
+      const cover = project.image || entry?.img;
+      return `<a class="wk" href="${esc(abs(href))}" target="_blank" rel="noopener">${cover ? `<div class="im"><img src="${img(cover)}" alt="" loading="lazy"></div>` : `<div class="im project-cover">${ic("out")}<strong>${esc(project.name)}</strong></div>`}<div class="bd"><small>${esc(label)}</small><h3>${esc(project.name)}${ic("out")}</h3><p>${esc(description)}</p><small>${project.source ? "View repository" : "Open project"}</small></div></a>`;
     }).join("");
     $("#feat").innerHTML = list.slice(0, 3).map(w => { const pic = (WE[w.key] && WE[w.key].img) || BN[w.key] || BN[w.title] || w.img; const href = w.page || (w.live && w.live[1]) || "#";
       return `<a class="wk reveal" href="${esc(href)}" target="_blank" rel="noopener"><div class="im"><img src="${img(pic)}" alt="${esc(w.title)}" loading="lazy"></div>
@@ -345,7 +349,7 @@
           <div class="st-shot"><img src="${img(p.img)}" alt="${esc(p.n)}"></div>
           <span class="sp-tag">${esc(p.tag)}</span><h2 id="stTitle">${esc(p.n)}</h2><p class="st-lead">${esc(p.lead)}</p><a class="st-more" href="/products/${slug(p.n)}">${esc(t("stMore"))}${ic("arr", "i arr")}</a>
           ${feats.length ? `<h4>${esc(t("stWhat"))}</h4><ul class="st-feats">${feats.map(f => `<li>${ic("check")}<span><b>${esc(f[0])}</b>${f[1] ? " " + esc(f[1]) : ""}</span></li>`).join("")}</ul>` : ""}
-          ${p.status === "soon" ? "" : `<h4>${esc(t("stHow"))}</h4><ol class="st-how"><li><b>${esc(t("stHow1"))}</b><span>${esc(t("stHow1p"))}</span></li><li><b>${esc(t("stHow2"))}</b><span>${esc(t("stHow2p"))}</span></li><li><b>${esc(t("stHow3"))}</b><span>${esc(t("stHow3p"))}</span></li></ol>`}
+          ${p.status === "soon" || p.freeApp ? "" : `<h4>${esc(t("stHow"))}</h4><ol class="st-how"><li><b>${esc(t("stHow1"))}</b><span>${esc(t("stHow1p"))}</span></li><li><b>${esc(t("stHow2"))}</b><span>${esc(t("stHow2p"))}</span></li><li><b>${esc(t("stHow3"))}</b><span>${esc(t("stHow3p"))}</span></li></ol>`}
         </div>
         <aside class="st-side">${p.status === "soon" ? `
           <div class="st-box"><b class="st-bh">${esc(t("soonH"))}</b><p class="muted2">${esc(t("soonP"))}</p>
@@ -353,11 +357,11 @@
             <input name="website" class="hp" tabindex="-1" autocomplete="off"><button class="btn solid wide" type="submit">${esc(t("soonBtn"))}</button><p class="st-note" id="stNote" aria-live="polite"></p></form>
             ${p.demo ? `<a class="btn wide" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t("stTry"))}${ic("out", "i arr")}</a>` : ""}</div>` : `
           <div class="st-box"><b class="st-bh">${esc(t("stChoose"))}</b>
-            ${p.demo ? `<a class="st-free" href="${esc(p.demo)}" target="_blank" rel="noopener"><span><b>${esc(t("stFree"))}</b><small>${esc(t("stFreeP"))}</small></span><em>${esc(t("stFreeTag"))}</em></a>` : ""}
+            ${p.demo ? `<a class="st-free" href="${esc(p.demo)}" target="_blank" rel="noopener"><span><b>${p.freeApp ? "Use free" : esc(t("stFree"))}</b><small>${p.freeApp ? "Open the free app. No checkout required." : esc(t("stFreeP"))}</small></span><em>${esc(t("stFreeTag"))}</em></a>` : ""}
             <div class="st-plans" role="radiogroup" aria-label="${esc(t("stChoose"))}">${(p.plans || []).map((x, i) => `<button type="button" role="radio" aria-checked="${i === st.plan}" data-plan="${i}" class="st-plan">
               <span class="st-pt"><b>${esc(x.t)}</b>${x.pop ? `<em>${esc(t("popular"))}</em>` : ""}<strong>${esc(x.price || t("shopAsk"))}</strong></span>
               ${x.d ? `<small>${esc(x.d)}</small>` : ""}<ul>${(x.l || []).map(l => `<li>${ic("check")}${esc(l)}</li>`).join("")}</ul></button>`).join("")}</div>
-            <button class="btn solid wide" type="button" data-go="checkout">${esc(t("stContinue"))}${ic("arr", "i arr")}</button>
+            <button class="btn solid wide" type="button" data-go="checkout">${esc(p.freeApp ? "Continue with Premium request" : t("stContinue"))}${ic("arr", "i arr")}</button>
             <p class="st-safe">${ic("lock")}${esc(t("stSafe"))}</p></div>`}
           ${talk(p)}</aside></div>
         ${p.status === "soon" ? "" : `<div class="st-mbar"><span><small>${esc(t("from"))}</small><b>${esc(fromPrice(p) || t("shopAsk"))}</b></span><button class="btn solid" type="button" data-jump>${esc(t("st_product"))}${ic("arr", "i arr")}</button></div>`}`;
