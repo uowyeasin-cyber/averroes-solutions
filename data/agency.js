@@ -71,8 +71,8 @@ const AGENCY_SHOP = [
   { n: "Amalnama", tag: "Free app", img: "bn-amalnama", demo: "https://uowyeasin-cyber.github.io/AmalnamaForever/", freeApp: true, freeOnly: true, installLabel: "Install Amalnama",
     lead: "A completely free Islamic companion with prayer times, Quran and hadith, and offline access." },
   { n: "Averroes Code", tag: "Free app", img: "bn-averroes-code", demo: "https://uowyeasin-cyber.github.io/averroes-code/", freeApp: true, installLabel: "Download & install",
-    lead: "A free offline code editor and compiler with programming courses.",
-    plans: [{ t: "Premium annual", price: "USD 10 / year", d: "Optional upgrade request", l: ["The core editor and existing learning content remain free", "We confirm premium availability and features before invoicing"] }] },
+    lead: "Install and use the offline code editor, compiler and programming courses for free. Live tournaments and certification are optional paid features.",
+    plans: [{ t: "Tournaments & Certification", price: "USD 10 / year", d: "Optional annual feature pass", l: ["Access to live programming tournaments", "Access to certification assessments", "The app, editor, compiler and existing courses are free"] }] },
 ];
 
 // Same-size banners (1600x1000) for the work cards, in each project's own colours.

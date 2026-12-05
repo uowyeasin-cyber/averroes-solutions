@@ -80,10 +80,10 @@
     box.innerHTML = `<div class="sl-view">
         <div class="sl-track">${SL.map((p, i) => { const fp = fromPrice(p);
           return `<article class="sl-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} ${esc(t("slOf"))} ${n}: ${esc(p.n)}">
-            <button class="sl-im" type="button" data-buy="${esc(p.n)}" tabindex="-1" aria-label="${esc(p.n)}"><span class="pic"><img src="${img(p.img)}" alt="${esc(p.n)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span><span class="badge"><i></i>${esc(t("slReady"))}</span></button>
+            <button class="sl-im" type="button" data-buy="${esc(p.n)}" tabindex="-1" aria-label="${esc(p.n)}"><span class="pic"><img src="${img(p.img)}" alt="${esc(p.n)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span><span class="badge"><i></i>${esc(p.freeApp ? "Ready to install" : t("slReady"))}</span></button>
             <div class="sl-info"><div><span class="tg">${esc(p.tag)}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p></div>
               <div class="sl-pr">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div></div>
-            <div class="sl-acts">${p.freeOnly ? "" : `<button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? "Request Premium" : t("shopBuy"))}${ic("arr", "i arr")}</button>`}${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(p.installLabel || "Free live demo")}</a>` : ""}</div>
+            <div class="sl-acts">${p.freeOnly ? "" : `<button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? "Tournament & certification pass" : t("shopBuy"))}${ic("arr", "i arr")}</button>`}${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(p.installLabel || "Free live demo")}</a>` : ""}</div>
           </article>`; }).join("")}</div>
         ${n > 1 ? `<button class="sl-arrow prev" type="button" data-sl="-1" aria-label="${esc(t("slPrev"))}">${ic("left")}</button><button class="sl-arrow next" type="button" data-sl="1" aria-label="${esc(t("slNext"))}">${ic("right")}</button>` : ""}
       </div>
@@ -131,7 +131,7 @@
       <div class="bd"><span class="tg">${esc(p.tag)}${soon ? ` <span class="sn">${esc(t("soonTag"))}</span>` : ""}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p>
         ${soon || !p.feats.length ? "" : `<ul>${p.feats.map(f => `<li>${ic("check")}<span>${esc(f[0])}${f[1] ? `<span class="muted"> · ${esc(f[1])}</span>` : ""}</span></li>`).join("")}</ul>`}
         <div class="ft">${soon ? "" : `<div class="price">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
-          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || "Free live demo")}</a>` : ""}${p.freeOnly ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? "Request Premium" : t("shopBuy"))}</button>`}</div></div>
+          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || "Free live demo")}</a>` : ""}${p.freeOnly ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? "Tournament & certification pass" : t("shopBuy"))}</button>`}</div></div>
       </div></article>`; };
   function renderShop() {
     const items = shopItems(), now = items.filter(x => x.status !== "soon"), soon = items.filter(x => x.status === "soon");
@@ -153,7 +153,7 @@
         <h2>${esc(p.n)}</h2><p class="lead">${esc(p.lead)}</p>
         ${feats.length ? `<ul>${feats.map(f => `<li>${ic("check")}<span><b>${esc(f[0])}</b>${f[1] ? " " + esc(f[1]) : ""}</span></li>`).join("")}</ul>` : ""}
         <div class="plans3" aria-label="${esc(t("spotPlans"))}">${p.demo ? `<a class="spot-free" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b><small>Try before buying</small></a>` : ""}${p.plans.slice(0, 3).map((x, i) => `<button type="button" class="${x.pop ? "pop" : ""}" data-buy="${esc(p.n)}" data-pl="${i}"><small>${esc(x.t)}${x.pop ? " · " + esc(t("popular")) : ""}</small><b>${esc(x.price || t("shopAsk"))}</b><small>${esc(x.d || "")}</small></button>`).join("")}</div>
-        <div class="ctas"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? "Request Premium" : t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t("spotTry"))}${ic("out", "i arr")}</a>` : ""}</div>
+        <div class="ctas"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? "Tournament & certification pass" : t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t("spotTry"))}${ic("out", "i arr")}</a>` : ""}</div>
       </div>
       <button class="shot" type="button" data-buy="${esc(p.n)}" aria-label="${esc(p.n)}" style="all:unset;cursor:pointer;display:block;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.8);background:#111"><img src="${img(p.img)}" alt="${esc(p.n)}" loading="lazy" style="display:block;width:100%;aspect-ratio:16/10;object-fit:cover"></button>`;
   }
@@ -362,7 +362,7 @@
             <div class="st-plans" role="radiogroup" aria-label="${esc(t("stChoose"))}">${(p.plans || []).map((x, i) => `<button type="button" role="radio" aria-checked="${i === st.plan}" data-plan="${i}" class="st-plan">
               <span class="st-pt"><b>${esc(x.t)}</b>${x.pop ? `<em>${esc(t("popular"))}</em>` : ""}<strong>${esc(x.price || t("shopAsk"))}</strong></span>
               ${x.d ? `<small>${esc(x.d)}</small>` : ""}<ul>${(x.l || []).map(l => `<li>${ic("check")}${esc(l)}</li>`).join("")}</ul></button>`).join("")}</div>
-            <button class="btn solid wide" type="button" data-go="checkout">${esc(p.freeApp ? "Continue with Premium request" : t("stContinue"))}${ic("arr", "i arr")}</button>
+            <button class="btn solid wide" type="button" data-go="checkout">${esc(p.freeApp ? "Request annual feature pass" : t("stContinue"))}${ic("arr", "i arr")}</button>
             <p class="st-safe">${ic("lock")}${esc(t("stSafe"))}</p></div>`}
           ${talk(p)}</aside></div>
         ${p.status === "soon" ? "" : `<div class="st-mbar"><span><small>${esc(t("from"))}</small><b>${esc(fromPrice(p) || t("shopAsk"))}</b></span><button class="btn solid" type="button" data-jump>${esc(t("st_product"))}${ic("arr", "i arr")}</button></div>`}`;
