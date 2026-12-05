@@ -429,7 +429,9 @@
     return `<div class="st-box"><b class="st-bh">Payment invoice · ${esc(amount)}</b>
       <p>${esc(invoice.method)}</p>
       ${o.status === "contacted" ? paymentContact(o.id) : ""}
-      ${o.status === "contacted" ? `${invoice.instructions ? `<p style="white-space:pre-wrap">${esc(invoice.instructions)}</p>` : ""}
+      ${o.status === "contacted" ? `${invoice.transferInstructions ? `<p style="white-space:pre-wrap">${esc(invoice.transferInstructions)}</p>` : ""}
+      ${invoice.note ? `<p style="white-space:pre-wrap">${esc(invoice.note)}</p>` : ""}
+      ${invoice.instructions ? `<p style="white-space:pre-wrap">${esc(invoice.instructions)}</p>` : ""}
       ${!/b[\s-]*kash/i.test(invoice.method) && https(invoice.qr) ? `<img src="${esc(invoice.qr)}" alt="Payment QR code" width="220" referrerpolicy="no-referrer">` : ""}
       ${https(invoice.link) ? `<p><a class="btn solid" href="${esc(invoice.link)}" target="_blank" rel="noopener noreferrer">Open payment page</a></p>` : ""}
       ${o.reference ? `<p>Reference received: <b>${esc(o.reference)}</b>. Awaiting payment verification.</p>` : `

@@ -24,3 +24,12 @@ export function paymentView(order) {
   const { paymentRecord, ...fields } = order;
   return { ...fields, ...paymentData(order) };
 }
+
+// Transfer destinations are configured on the server, away from public site settings.
+export function transferAccounts() {
+  try {
+    return JSON.parse(process.env.INVOICE_TRANSFER_ACCOUNTS || "{}");
+  } catch {
+    return {};
+  }
+}

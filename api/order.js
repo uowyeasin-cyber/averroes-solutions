@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import { guard, query, readJSON, send, store, settings, siteData } from "./_lib.js";
 import { findOrder, publicView, limited } from "./_orders.js";
 
-import { paymentData, paymentView } from "./_payments.js";
+import { paymentData, paymentView, transferAccounts } from "./_payments.js";
 
 const STATUS = ["new", "contacted", "paid", "done", "cancelled"];
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
@@ -92,7 +92,8 @@ export default async function handler(req, res) {
       if (!guard(req, res)) return;
       const items = (await store.list("orders/")).slice(0, 300);
       const orders = (await Promise.all(items.map((i) => store.getJSON(i).then((o) => paymentView(o)).catch(() => null)))).filter(Boolean);
-      return send(res, 200, { orders });
+      const transferCurrencies = Object.fromEntries(Object.entries(transferAccounts()).map(([name, account]) => [name, account.currency]));
+      return send(res, 200, { orders, transferCurrencies });
     }
     if (req.method === "PATCH") {
       if (!guard(req, res, { write: true })) return;
@@ -110,11 +111,15 @@ export default async function handler(req, res) {
         const catalog = await siteData(site);
         const methods = catalog.paymentOptions(site.data).map((option) => option.name);
         if (old.invoice) methods.push(old.invoice.method);
-        const invoice = { amount: Number(amount), currency, method, instructions: clip(instructions, 1200), link: clip(link, 500), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
+        const accounts = transferAccounts();
+        const account = Object.hasOwn(accounts, method) ? accounts[method] : null;
+        if (account && account.currency !== currency) return send(res, 400, { error: `This account accepts ${account.currency}. Enter the confirmed amount in that currency.` });
+        const transferInstructions = account ? [`Recipient: ${account.recipient}`, `Account number: ${account.number}`, ...(account.details || []), `Use ${o.id} as the transfer reference if your bank allows it.`].join("\n") : "";
+        const invoice = { amount: Number(amount), currency, method, instructions: account ? "" : clip(instructions, 1200), transferInstructions, note: account ? clip(instructions, 1200) : "", link: clip(link, 500), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
         const validUrl = (value) => !value || /^https:\/\/[^\s]+$/i.test(value);
         if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(amount)) || !(invoice.amount > 0) ||
             !["USD", "MYR", "BDT"].includes(currency) || !methods.includes(method) || !validUrl(invoice.link) || !validUrl(invoice.qr) ||
-            !(invoice.instructions || invoice.link || invoice.qr)) return send(res, 400, { error: "Enter a valid invoice amount, method and payment instructions or HTTPS link." });
+            !(invoice.transferInstructions || invoice.instructions || invoice.link || invoice.qr)) return send(res, 400, { error: "Enter a valid invoice amount, method and payment instructions or HTTPS link." });
         const record = paymentData(o, { invoice });
         await store.put(item.pathname, JSON.stringify({ ...o, status: "contacted", updated, paymentRecord: record }), "application/json", { overwrite: true });
         return send(res, 200, { ok: true });

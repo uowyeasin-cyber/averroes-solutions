@@ -439,8 +439,10 @@
       $("#view").innerHTML = `<div class="panel"><header><div><h2>Orders</h2><p class="muted">Every order, custom quote request and "notify me" sign-up. Confirm the amount, issue payment instructions, and mark Paid after checking the funds in your provider account.</p></div>
         <div class="seg2">${[["order", "Orders"], ["quote", "Quote requests"], ["review", "Client reviews"], ["waitlist", "Notify me"]].map(([k, l]) => `<button class="btn small ${k === f ? "primary" : ""}" data-of="${k}">${l}</button>`).join("")}</div></header><div id="olist"><p class="muted">Loading…</p></div></div>`;
       $$("[data-of]").forEach(b => b.addEventListener("click", () => { VIEWS.orders.f = b.dataset.of; VIEWS.orders(); }));
-      let list = [];
-      try { list = DEMO ? [] : (await api("order")).orders; } catch (err) { $("#olist").innerHTML = `<p class="muted">${esc(err.message)}</p>`; return; }
+      let list = [], transferCurrencies = {};
+      try {
+        if (!DEMO) ({ orders: list, transferCurrencies = {} } = await api("order"));
+      } catch (err) { $("#olist").innerHTML = `<p class="muted">${esc(err.message)}</p>`; return; }
       list = list.filter(o => o.kind === f);
       const wa = n => "https://wa.me/" + String(n || "").replace(/\D/g, "");
       const ST = [["new", "New"], ["contacted", "Contacted"], ["paid", "Paid"], ["done", "Delivered"], ["cancelled", "Cancelled"]];
@@ -459,8 +461,8 @@
             <label class="f">Payment method<select class="t" name="method">${[...new Set([...paymentOptions(PUBLISHED?.data).map(option => option.name), ...(o.invoice ? [o.invoice.method] : [])])].map(x => `<option ${x === (o.invoice?.method || o.pay) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
             <label class="f">Hosted payment link (HTTPS)<input class="t" name="link" type="url" value="${esc(o.invoice?.link)}"></label>
             <label class="f">Merchant QR image URL (HTTPS)<input class="t" name="qr" type="url" value="${esc(o.invoice?.qr)}"></label>
-            <label class="f">Payment instructions<textarea class="t" name="instructions" maxlength="1200">${esc(o.invoice?.instructions)}</textarea></label></div>
-            <button class="btn small primary">Save invoice</button>
+            <label class="f">Payment instructions or additional note<textarea class="t" name="instructions" maxlength="1200">${esc(o.invoice?.note || o.invoice?.instructions)}</textarea></label></div>
+            <p class="muted" data-account-hint></p><button class="btn small primary">Save invoice</button>
             <p class="muted">The buyer can see the invoice under Track Order using their order number and checkout email.</p>
           </form>` : ""}
           ${f !== "waitlist" ? `<label class="f" style="max-width:260px">Status<select class="t" data-ost="${esc(o.id)}">${ST.map(([k, l]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}</div></details>`).join("")
@@ -473,7 +475,16 @@
         setDirty(); try { if (!DEMO) await api("order", { method: "PATCH", body: { id: o.id, status: "done" } }); } catch {}
         toast("Added to Client reviews. Press Publish to show it."); VIEWS.reviews.open = D.reviews[0].id; show("reviews");
       }));
-      $$("[data-invoice]").forEach(form => form.addEventListener("submit", async (event) => {
+      $$("[data-invoice]").forEach(form => {
+        const method = form.elements.namedItem("method");
+        const syncTransfer = () => {
+          const currency = Object.hasOwn(transferCurrencies, method.value) ? transferCurrencies[method.value] : "";
+          if (currency) form.elements.namedItem("currency").value = currency;
+          $("[data-account-hint]", form).textContent = currency ? `Saved transfer account · recipient details are added to the invoice automatically. Enter the agreed amount in ${currency}.` : "";
+        };
+        method.addEventListener("change", syncTransfer);
+        syncTransfer();
+        form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const submit = form.querySelector("button");
         submit.disabled = true;
@@ -481,7 +492,8 @@
           await api("order", { method: "PATCH", body: { id: form.dataset.invoice, invoice: Object.fromEntries(new FormData(form)) } });
           toast("Invoice saved."); VIEWS.orders();
         } catch (err) { toast(err.message, 4000); submit.disabled = false; }
-      }));
+        });
+      });
       $$("[data-ost]").forEach(sel => sel.addEventListener("change", async () => { try { await api("order", { method: "PATCH", body: { id: sel.dataset.ost, status: sel.value } }); toast("Order updated."); VIEWS.orders(); } catch (err) { toast(err.message, 4000); } }));
     },
 

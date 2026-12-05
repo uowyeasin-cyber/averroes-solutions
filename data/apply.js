@@ -67,12 +67,13 @@ function productSeo(p, brand) {
 function paymentOptions(data) {
   const defaults = [
     ["Bank transfer", "View bank details and the amount in your confirmed invoice.", true],
-    ["DuitNow merchant QR", "Request a QR invoice for Malaysia.", true],
-    ["bKash Merchant", "Request a merchant invoice for Bangladesh.", true],
-    ["Hosted checkout", "Request a secure payment link.", true],
-    ["BRAC Bank transfer", "Bank transfer in Bangladesh.", false],
-    ["RHB bank transfer", "Bank transfer in Malaysia.", false],
-    ["Maybank bank transfer", "Bank transfer in Malaysia.", false],
+    ["DuitNow merchant QR", "Request a QR invoice for Malaysia.", false],
+    ["bKash Merchant", "Request a merchant invoice for Bangladesh.", false],
+    ["Hosted checkout", "Request a secure payment link.", false],
+    ["BRAC Bank transfer", "Bank transfer in Bangladesh (BDT).", true],
+    ["RHB bank transfer", "Bank transfer in Malaysia (MYR).", true],
+    ["Maybank bank transfer", "Bank transfer in Malaysia (MYR).", true],
+    ["Touch ’n Go eWallet", "DuitNow account transfer in Malaysia (MYR).", true],
     ["Other bank transfer", "Ask us to confirm the available bank details.", false],
   ].map(([name, note, enabled]) => ({ name, note, enabled }));
   if (!Array.isArray(data?.paymentOptions)) return defaults;
