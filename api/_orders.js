@@ -29,7 +29,7 @@ export async function findOrder(id, email) {
 export function publicView(o) {
   const [label, text] = STATUS_TEXT[o.status] || STATUS_TEXT.new;
   return { id: o.id, kind: o.kind, at: o.at, updated: o.updated || null, status: o.status || "new", statusLabel: label, statusText: text,
-    product: o.product, plan: o.plan, price: o.price, pay: o.pay, name: o.name, email: o.email, phone: o.phone, business: o.business,
+    product: o.product, productId: o.productId, paidAt: o.paidAt, plan: o.plan, price: o.price, pay: o.pay, name: o.name, email: o.email, phone: o.phone, business: o.business,
     country: o.country, domain: o.domain, service: o.service, budget: o.budget };
 }
 

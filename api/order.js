@@ -68,10 +68,12 @@ export default async function handler(req, res) {
         const product = D.productList(D, S.data).find((p) => p.n === o.product && p.status !== "soon" && !p.freeOnly);
         const plan = product?.plans.find((p) => p.t === o.plan);
         if (!product || (!plan && product.plans.length)) return send(res, 400, { error: "Choose an available product and plan." });
+        o.productId = product.slug;
         o.price = plan?.price || product.price || "";
       }
       if (kind === "order" && o.product === "Easy Life") {
         if (o.plan !== "Easy Life Premium") return send(res, 400, { error: "Select Easy Life Premium." });
+        o.productId = "easy-life";
         o.price = "USD 10 / year";
       }
       if (!o.product || !o.name || !/^\S+@\S+\.\S+$/.test(o.email)) return send(res, 400, { error: "Please add your name and a valid email." });
@@ -115,7 +117,7 @@ export default async function handler(req, res) {
         const account = Object.hasOwn(accounts, method) ? accounts[method] : null;
         if (account && account.currency !== currency) return send(res, 400, { error: `This account accepts ${account.currency}. Enter the confirmed amount in that currency.` });
         const transferInstructions = account ? [`Recipient: ${account.recipient}`, `Account number: ${account.number}`, ...(account.details || []), `Use ${o.id} as the transfer reference if your bank allows it.`].join("\n") : "";
-        const invoice = { amount: Number(amount), currency, method, instructions: account ? "" : clip(instructions, 1200), transferInstructions, note: account ? clip(instructions, 1200) : "", link: clip(link, 500), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
+        const invoice = { issuedAt: old.invoice?.issuedAt || updated, amount: Number(amount), currency, method, instructions: account ? "" : clip(instructions, 1200), transferInstructions, note: account ? clip(instructions, 1200) : "", link: clip(link, 500), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
         const validUrl = (value) => !value || /^https:\/\/[^\s]+$/i.test(value);
         if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(amount)) || !(invoice.amount > 0) ||
             !["USD", "MYR", "BDT"].includes(currency) || !methods.includes(method) || !validUrl(invoice.link) || !validUrl(invoice.qr) ||

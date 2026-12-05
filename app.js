@@ -406,7 +406,6 @@
     }
     SB.querySelector(".st-panel").innerHTML = head + `<div class="st-body">${body}</div>`;
     SB.querySelector(".st-body").scrollTop = 0;
-    drawQR();
   }
 
   // ---------- receipt, order history and tracking ----------
@@ -421,45 +420,65 @@
     const whatsapp = SITE.whatsapp ? `<a class="btn" href="${waLink(message)}" target="_blank" rel="noopener noreferrer">Confirm on WhatsApp</a>` : "";
     return email || whatsapp ? `<div><p>Confirm the amount and recipient with us before sending payment.</p><div class="st-acts wrap">${email}${whatsapp}</div></div>` : "";
   }
-  function paymentInvoice(o) {
-    const invoice = o.invoice;
-    if (!invoice) return "";
-    const amount = new Intl.NumberFormat(undefined, { style: "currency", currency: invoice.currency }).format(invoice.amount);
-    const https = value => /^https:\/\/[^\s]+$/i.test(value || "");
-    return `<div class="st-box"><b class="st-bh">Payment invoice · ${esc(amount)}</b>
-      <p>${esc(invoice.method)}</p>
-      ${o.status === "contacted" ? paymentContact(o.id) : ""}
-      ${o.status === "contacted" ? `${invoice.transferInstructions ? `<p style="white-space:pre-wrap">${esc(invoice.transferInstructions)}</p>` : ""}
-      ${invoice.note ? `<p style="white-space:pre-wrap">${esc(invoice.note)}</p>` : ""}
-      ${invoice.instructions ? `<p style="white-space:pre-wrap">${esc(invoice.instructions)}</p>` : ""}
-      ${!/b[\s-]*kash/i.test(invoice.method) && https(invoice.qr) ? `<img src="${esc(invoice.qr)}" alt="Payment QR code" width="220" referrerpolicy="no-referrer">` : ""}
-      ${https(invoice.link) ? `<p><a class="btn solid" href="${esc(invoice.link)}" target="_blank" rel="noopener noreferrer">Open payment page</a></p>` : ""}
-      ${o.reference ? `<p>Reference received: <b>${esc(o.reference)}</b>. Awaiting payment verification.</p>` : `
-      <form class="st-form" id="paymentReference"><label>Transaction reference<input name="reference" minlength="4" maxlength="80" required></label>
-      <button class="btn" type="submit">Submit reference</button><p class="st-note" role="status"></p></form>`}` : ""}</div>`;
+  const paymentHttps = value => /^https:\/\/[^\s]+$/i.test(value || "");
+  function paymentActions(o) {
+    if (!o.invoice || o.status !== "contacted") return "";
+    const link = o.invoice.link;
+    return `<div class="st-box">
+      ${paymentContact(o.id)}
+      ${paymentHttps(link) ? `<div class="st-acts"><a class="btn solid" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open payment page</a></div>` : ""}
+      ${o.reference ? "" : `<form class="st-form" id="paymentReference"><label>Transaction reference<input name="reference" minlength="4" maxlength="80" required></label>
+      <button class="btn" type="submit">Submit reference</button><p class="st-note" role="status"></p></form>`}</div>`;
   }
   function receipt(o) {
-    const st_ = o.status || "new", rows = [["Customer", o.name], ["Email", o.email], ["Phone", o.phone], ["Business", o.business], ["Country", o.country], ["Domain", o.domain], ["Payment method", o.pay]].filter(r => r[1]);
-    return `<div class="rcpt" id="rcpt">
-      <div class="rc-top"><img src="${img("logo-wordmark")}" alt="${esc(AGENCY.name)}"><span class="rc-st ${esc(st_)}">${esc(o.statusLabel || STATUS[st_] || "Received")}</span></div>
-      <div class="rc-id"><div><small>${esc(t("rcTitle"))} · ${esc(t("trackId"))}</small><b>${esc(o.id || "")}</b><small>${esc(when(o.at))}</small></div>
-        <div class="rc-qrw"><div class="rc-qr" data-qr="${esc(trackUrl(o.id || ""))}"></div><span>${esc(t("rcScan"))}</span></div></div>
-      ${rows.length ? `<dl class="rc-dl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>` : ""}
-      <div class="rc-item"><span><b>${esc(o.product || "")}</b><small>${esc(o.plan ? o.plan + " plan" : "")}</small></span><b>${esc(o.price || t("shopAsk"))}</b></div>
-      <div class="rc-tot"><span>Total, invoiced after you approve the plan</span><b>${esc(o.price || t("shopAsk"))}</b></div>
-      <p class="rc-note">${esc(t("rcNote"))} ${esc(trackUrl(o.id || ""))}</p></div>`;
+    const invoice = o.invoice, state = o.status || "new";
+    const isPaid = state === "paid" || state === "done";
+    const title = invoice ? "Invoice" : "Order confirmation";
+    const total = invoice ? new Intl.NumberFormat("en", { style: "currency", currency: invoice.currency, currencyDisplay: "code" }).format(invoice.amount) : o.price || t("shopAsk");
+    const date = value => value ? when(value) : "";
+    const lines = (...values) => values.filter(Boolean).map(value => `<div>${esc(value)}</div>`).join("");
+    const transfer = invoice?.transferInstructions || invoice?.instructions;
+    return `<article class="rcpt" id="rcpt" aria-label="${title}">
+      <header class="rc-top"><img src="${esc(EDIT.brand?.logo || img("logo-wordmark"))}" alt="${esc(AGENCY.name)}">
+        <div class="rc-title"><b>${title}</b><span class="rc-st ${esc(state)}">${esc(isPaid ? "Paid" : o.statusLabel || STATUS[state])}</span></div></header>
+      <div class="rc-meta"><span>Order ID <b>${esc(o.id)}</b></span><span>Ordered <b>${esc(date(o.at))}</b></span>
+        ${invoice?.issuedAt ? `<span>Invoiced <b>${esc(date(invoice.issuedAt))}</b></span>` : ""}
+        ${o.paidAt ? `<span>Paid <b>${esc(date(o.paidAt))}</b></span>` : ""}</div>
+      <div class="rc-parties">
+        <section><h3>Issued by · Developer</h3><b>${esc(AGENCY.name)}</b>${lines(AGENCY.base?.en, SITE.email, SITE.whatsapp ? "+" + waNum() : "")}</section>
+        <section><h3>Bill to · Customer</h3><b>${esc(o.name)}</b>${lines(o.business, o.email, o.phone, o.country, o.domain)}</section>
+      </div>
+      <table class="rc-table"><thead><tr><th>Product / plan</th><th>Qty</th><th>Amount</th></tr></thead>
+        <tbody><tr><td><b>${esc(o.product)}</b><small>${esc(o.plan)}${o.product ? `${o.plan ? " · " : ""}Product ID: ${esc(o.productId || slug(o.product))}` : ""}</small></td><td>1</td><td>${esc(total)}</td></tr></tbody>
+      </table>
+      <div class="rc-tot"><span>${invoice ? "Invoice total" : "Estimated total"}</span><b>${esc(total)}</b></div>
+      ${invoice ? `<section class="rc-pay"><div><h3>Payment · ${esc(invoice.method)}</h3>
+        ${transfer ? `<div class="rc-transfer">${esc(transfer)}</div>` : ""}
+        ${invoice.note ? `<div class="rc-transfer">${esc(invoice.note)}</div>` : ""}
+        ${state === "contacted" && paymentHttps(invoice.link) ? `<div class="rc-transfer"><a href="${esc(invoice.link)}" rel="noopener noreferrer" target="_blank">Payment link</a></div>` : ""}
+        ${o.reference ? `<div><b>Transaction reference:</b> ${esc(o.reference)}</div>` : ""}
+        </div>
+        ${state === "contacted" && !/b[\s-]*kash/i.test(invoice.method) && paymentHttps(invoice.qr) ? `<img class="rc-payment-qr" src="${esc(invoice.qr)}" alt="Payment QR code" referrerpolicy="no-referrer">` : ""}
+      </section>` : ""}
+      <footer class="rc-note"><span>${invoice ? "Track this order online with your checkout email." : "The final amount and payment instructions will appear after confirmation."}</span>
+        <a href="${esc(trackUrl(o.id || ""))}">${esc(trackUrl(o.id || ""))}</a></footer>
+    </article>`;
+  }
+  function printInvoice() {
+    const source = SB.querySelector("#rcpt");
+    if (!source) return;
+    const sheet = source.cloneNode(true);
+    sheet.removeAttribute("id");
+    sheet.classList.add("invoice-print");
+    document.body.append(sheet);
+    const clear = () => { sheet.remove(); document.body.classList.remove("printing-invoice"); };
+    addEventListener("afterprint", clear, { once: true });
+    document.body.classList.add("printing-invoice");
+    print();
   }
   const rcActs = o => `<button class="btn solid" type="button" data-print>${ic("print")}${esc(t("rcPrint"))}</button>
     <button class="btn" type="button" data-copy="${esc(o.id || "")}">${ic("copy")}<span>${esc(t("rcCopy"))}</span></button>
     <a class="btn" href="${waLink(`Hi ${AGENCY.name}, about my order ${o.id || ""} (${o.product || ""}${o.plan ? ", " + o.plan : ""}).`)}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a>`;
-  let qrLib;
-  function drawQR() {
-    const box = SB.querySelector("[data-qr]"); if (!box) return;
-    const go = () => { try { const q = window.qrcode(0, "M"); q.addData(box.dataset.qr); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch {} };
-    if (window.qrcode) return go();
-    qrLib ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = (window.QR_SRC || "/vendor/qrcode.js"); s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-    qrLib.then(go, () => {});
-  }
   const tk = { id: "", email: "", res: null, err: "", busy: false };
   function openTrack(id) {
     st.step = "track"; st.p = null; tk.res = null; tk.err = "";
@@ -482,13 +501,12 @@
           ${r ? `<div class="trk-res">
             ${r.status === "cancelled" ? "" : `<ol class="tl">${steps.map((s, i) => `<li class="${i <= at ? "on" : ""}">${esc(STATUS[s])}</li>`).join("")}</ol>`}
             <p class="trk-msg"><b>${esc(r.statusLabel)}.</b> ${esc(r.statusText || "")}</p>
-            ${receipt(r)}${paymentInvoice(r)}<div class="st-acts wrap">${rcActs(r)}</div></div>` : ""}
+            ${receipt(r)}${paymentActions(r)}<div class="st-acts wrap">${rcActs(r)}</div></div>` : ""}
         </div>
         <aside class="st-side"><div class="st-box"><b class="st-bh">${esc(t("trackMine"))}</b>
           ${mine.length ? `<div class="mine">${mine.map(o => `<button type="button" data-mine="${esc(o.id)}"><span><b>${esc(o.id)}</b><small>${esc(o.product || "")}${o.plan ? " · " + esc(o.plan) : ""} · ${esc(when(o.at))}</small></span>${ic("right")}</button>`).join("")}</div>` : `<p class="muted2">${esc(t("trackNone"))}</p>`}
         </div>${SITE.whatsapp ? `<div class="st-talk"><b>${esc(t("stTalkH"))}</b><div class="st-talk-a"><a href="${waLink("Hi " + AGENCY.name + ", I have a question about my order.")}" target="_blank" rel="noopener">${ic("chat")}<span>WhatsApp</span></a></div></div>` : ""}</aside>
       </div></div>`;
-    drawQR();
   }
   async function lookup() {
     tk.busy = true; tk.err = ""; drawTrack();
@@ -529,7 +547,7 @@
   }
   SB.addEventListener("click", e => {
     if (e.target === SB || e.target.closest(".st-x") || e.target.closest("[data-close-store]")) return closeStore();
-    if (e.target.closest("[data-print]")) return print();
+    if (e.target.closest("[data-print]")) return printInvoice();
     const cp = e.target.closest("[data-copy]"); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { const s = cp.querySelector("span"); if (s) { s.textContent = t("rcCopied"); setTimeout(() => { s.textContent = t("rcCopy"); }, 1600); } }); return; }
     const mn = e.target.closest("[data-mine]"); if (mn) { const h = history_.get().find(x => x.id === mn.dataset.mine); tk.id = h.id; tk.email = h.email; return lookup(); }
     const pb = e.target.closest("[data-plan]"); if (pb) { st.plan = +pb.dataset.plan; $$(".st-plan", SB).forEach((b, i) => b.setAttribute("aria-checked", String(i === st.plan))); return; }
