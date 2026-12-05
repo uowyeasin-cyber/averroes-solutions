@@ -26,7 +26,7 @@ const AGENCY_PRODUCTS = ["Amalnama", "Averroes Code"];
 const AGENCY_PROJECTS = [
   { name: "Averroes Code", category: "apps", image: "bn-averroes-code", url: "https://uowyeasin-cyber.github.io/averroes-code/" },
   { name: "Amalnama", category: "apps", image: "bn-amalnama" },
-  { name: "Super Note", category: "apps", image: "dev-super-note", label: "Prototype · Android beta in development", description: "An AI notes and reminders assistant with a free clickable demo.", url: "https://yeasinarafatbd.vercel.app/super-note/" },
+  { name: "Easy Life", category: "apps", image: "dev-easy-life", label: "Free installable web app", description: "Keep notes, set reminders and track expenses, even offline.", url: "/easy-life/" },
   { name: "Login Interface", category: "other", image: "bn-project-login-interface", label: "Android experiment", description: "A login interface and Android development experiment.", url: "https://github.com/uowyeasin-cyber/login-interface", source: true },
   { name: "Online Food Ordering System", category: "other", label: "University project", image: "dev-food-ordering", description: "A Java OOP application and companion website prototype.", url: "https://github.com/uowyeasin-cyber/OnlineFoodOrderingSystem", source: true },
   { name: "Spring Boot API", category: "other", image: "bn-project-spring-boot-api", label: "Java experiment", description: "A small Spring Boot REST API practice project.", url: "https://github.com/uowyeasin-cyber/java-spring-boot", source: true },
@@ -73,6 +73,9 @@ const AGENCY_SHOP = [
   { n: "Averroes Code", tag: "Free app", img: "bn-averroes-code", demo: "https://uowyeasin-cyber.github.io/averroes-code/", freeApp: true, installLabel: "Download & install",
     lead: "Install and use the offline code editor, compiler and programming courses for free. Live tournaments and certification are optional paid features.",
     plans: [{ t: "Tournaments & Certification", price: "USD 10 / year", d: "Optional annual feature pass", l: ["Access to live programming tournaments", "Access to certification assessments", "The app, editor, compiler and existing courses are free"] }] },
+  { n: "Easy Life", tag: "Free app", img: "dev-easy-life", demo: "/easy-life/", freeApp: true, installLabel: "Open & install Easy Life",
+    lead: "An installable planner for notes, reminders and expense tracking. Core features are free.",
+    plans: [{ t: "Easy Life Premium", price: "USD 10 / year", d: "Optional annual pass", l: ["CSV expense export", "Export and restore a full backup"] }] },
 ];
 
 // Same-size banners (1600x1000) for the work cards, in each project's own colours.

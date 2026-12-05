@@ -1,0 +1,16 @@
+{
+  "id": "/easy-life/",
+  "name": "Easy Life",
+  "short_name": "Easy Life",
+  "description": "Notes, reminders and expenses from Averroes Solutions.",
+  "start_url": "/easy-life/",
+  "scope": "/easy-life/",
+  "display": "standalone",
+  "background_color": "#101932",
+  "theme_color": "#101932",
+  "icons": [
+    {"src":"/easy-life/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

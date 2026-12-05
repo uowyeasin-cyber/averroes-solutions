@@ -22,6 +22,10 @@ export default async function handler(req, res) {
         budget: clip(b.budget, 60), service: clip(b.service, 160), role: clip(b.role, 80),
         rating: Math.min(5, Math.max(1, parseInt(b.rating, 10) || 5)),
       };
+      if (kind === "order" && o.product === "Easy Life") {
+        if (o.plan !== "Easy Life Premium") return send(res, 400, { error: "Select Easy Life Premium." });
+        o.price = "USD 10 / year";
+      }
       if (!o.product || !o.name || !/^\S+@\S+\.\S+$/.test(o.email)) return send(res, 400, { error: "Please add your name and a valid email." });
       if (kind === "order" && o.phone.replace(/\D/g, "").length < 7) return send(res, 400, { error: "Please add a phone or WhatsApp number." });
       const id = ({ order: "AV-", quote: "QT-", waitlist: "WL-", review: "RV-" })[kind] + crypto.randomBytes(3).toString("hex").toUpperCase();
@@ -49,7 +53,9 @@ export default async function handler(req, res) {
       const item = (await store.list("orders/")).find((i) => i.pathname.includes(`-${String(b.id).replace(/[^A-Z0-9-]/gi, "")}-`));
       if (!item) return send(res, 404, { error: "No such order." });
       const o = await store.getJSON(item);
-      await store.put(item.pathname, JSON.stringify({ ...o, status: b.status, updated: new Date().toISOString() }), "application/json", { overwrite: true });
+      const updated = new Date().toISOString();
+      const paidAt = o.paidAt || (b.status === "paid" ? updated : undefined);
+      await store.put(item.pathname, JSON.stringify({ ...o, status: b.status, updated, paidAt }), "application/json", { overwrite: true });
       return send(res, 200, { ok: true });
     }
     send(res, 405, { error: "GET, POST or PATCH only." });
