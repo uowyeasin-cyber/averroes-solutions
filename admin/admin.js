@@ -86,7 +86,7 @@
   const chip = n => n >= 80 ? `<span class="chip good">Good</span>` : n >= 50 ? `<span class="chip warn">Needs work</span>` : `<span class="chip bad">Weak</span>`;
 
   // ---------- shell ----------
-  const ROOMS = [["overview", "Overview", "home"], ["orders", "Orders", "cart"], ["autopilot", "AI autopilot", "spark"], ["content", "Website text", "text"], ["brand", "Brand, header & footer", "brandi"], ["photos", "Photos", "img"], ["services", "Services & prices", "tag"], ["projects", "Projects & shop", "box"], ["reviews", "Client reviews", "star"], ["faq", "Questions", "q"], ["contact", "Contact & numbers", "phone"], ["seo", "Pages & SEO", "seo"], ["guides", "Guides", "guide"], ["keywords", "Keyword ideas", "kw"], ["theme", "Look & feel", "theme"], ["layout", "Homepage layout", "text"], ["publish", "Publish & history", "pub"], ["setup", "Setup", "setup"]];
+  const ROOMS = [["overview", "Overview", "home"], ["orders", "Orders", "cart"], ["payments", "Payment options", "cart"], ["autopilot", "AI autopilot", "spark"], ["content", "Website text", "text"], ["brand", "Brand, header & footer", "brandi"], ["photos", "Photos", "img"], ["services", "Services & prices", "tag"], ["projects", "Projects & shop", "box"], ["reviews", "Client reviews", "star"], ["faq", "Questions", "q"], ["contact", "Contact & numbers", "phone"], ["seo", "Pages & SEO", "seo"], ["guides", "Guides", "guide"], ["keywords", "Keyword ideas", "kw"], ["theme", "Look & feel", "theme"], ["layout", "Homepage layout", "text"], ["publish", "Publish & history", "pub"], ["setup", "Setup", "setup"]];
   let room = (location.hash.slice(1) && ROOMS.some(r => r[0] === location.hash.slice(1))) ? location.hash.slice(1) : "overview";
 
   function shell() {
@@ -403,6 +403,36 @@
     },
 
     // ---------- Projects & shop ----------
+    payments() {
+      const data = (S.data ||= {});
+      const options = (data.paymentOptions ||= paymentOptions(data));
+      $("#view").innerHTML = `<div class="panel"><header><div><h2>Payment options</h2>
+        <p class="muted">Set the names and guidance buyers see at checkout. Hidden methods remain available when issuing an invoice. Enter recipient details, payment links and QR images in Orders.</p>
+        </div><button class="btn small primary" id="addPayment" ${options.length >= 30 ? "disabled" : ""}>Add payment option</button></header>
+        ${options.map((option, i) => `<div class="ed edbody" data-payment="${i}">
+          <div class="grid2"><label class="f">Method name<input class="t" data-field="name" maxlength="80" value="${esc(option.name)}"></label>
+          <label class="f">Checkout guidance<input class="t" data-field="note" maxlength="240" value="${esc(option.note)}"></label></div>
+          <div class="row"><label><input type="checkbox" data-field="enabled" ${option.enabled ? "checked" : ""}> Show at checkout</label>
+          <button class="btn small" data-shift="-1" aria-label="Move up" ${i ? "" : "disabled"}>↑</button>
+          <button class="btn small" data-shift="1" aria-label="Move down" ${i < options.length - 1 ? "" : "disabled"}>↓</button>
+          <button class="btn small" data-remove>Remove</button></div></div>`).join("")}
+        <p class="muted">Publish to apply changes to the live site.</p></div>`;
+      $("#addPayment").onclick = () => { options.push({ name: "", note: "", enabled: false }); setDirty(); VIEWS.payments(); $$('[data-field="name"]').at(-1)?.focus(); };
+      $$("[data-payment]").forEach(row => {
+        const i = Number(row.dataset.payment);
+        $$("[data-field]", row).forEach(input => input.oninput = () => {
+          options[i][input.dataset.field] = input.type === "checkbox" ? input.checked : input.value;
+          setDirty();
+        });
+        $$("[data-shift]", row).forEach(button => button.onclick = () => {
+          const next = i + Number(button.dataset.shift);
+          [options[i], options[next]] = [options[next], options[i]];
+          setDirty(); VIEWS.payments();
+        });
+        $("[data-remove]", row).onclick = () => { options.splice(i, 1); setDirty(); VIEWS.payments(); };
+      });
+    },
+
     // ---------- Orders ----------
     async orders() {
       const f = VIEWS.orders.f || "order";
@@ -426,7 +456,7 @@
             <div class="grid2">
             <label class="f">Amount<input class="t" name="amount" type="number" min="0.01" step="0.01" required value="${esc(o.invoice?.amount ?? "")}"></label>
             <label class="f">Currency<select class="t" name="currency">${["USD", "MYR", "BDT"].map(x => `<option ${x === o.invoice?.currency ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-            <label class="f">Payment method<select class="t" name="method">${["BRAC Bank transfer", "RHB bank transfer", "Maybank bank transfer", "DuitNow merchant QR", "bKash Merchant", "Hosted checkout", "Other bank transfer"].map(x => `<option ${x === o.invoice?.method ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+            <label class="f">Payment method<select class="t" name="method">${[...new Set([...paymentOptions(PUBLISHED?.data).map(option => option.name), ...(o.invoice ? [o.invoice.method] : [])])].map(x => `<option ${x === (o.invoice?.method || o.pay) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
             <label class="f">Hosted payment link (HTTPS)<input class="t" name="link" type="url" value="${esc(o.invoice?.link)}"></label>
             <label class="f">Merchant QR image URL (HTTPS)<input class="t" name="qr" type="url" value="${esc(o.invoice?.qr)}"></label>
             <label class="f">Payment instructions<textarea class="t" name="instructions" maxlength="1200">${esc(o.invoice?.instructions)}</textarea></label></div>

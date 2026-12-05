@@ -106,8 +106,11 @@ export default async function handler(req, res) {
         const old = paymentData(o);
         if (o.kind !== "order" || !["new", "contacted"].includes(o.status) || old.reference) return send(res, 409, { error: "This invoice can no longer be edited." });
         const { amount, currency, method, instructions, link, qr } = b.invoice;
-        const methods = ["BRAC Bank transfer", "RHB bank transfer", "Maybank bank transfer", "DuitNow merchant QR", "bKash Merchant", "Hosted checkout", "Other bank transfer"];
-        const invoice = { amount: Number(amount), currency, method, instructions: clip(instructions, 1200), link: clip(link, 500), qr: method === "bKash Merchant" ? "" : clip(qr, 500) };
+        const site = (await settings(true)).content;
+        const catalog = await siteData(site);
+        const methods = catalog.paymentOptions(site.data).map((option) => option.name);
+        if (old.invoice) methods.push(old.invoice.method);
+        const invoice = { amount: Number(amount), currency, method, instructions: clip(instructions, 1200), link: clip(link, 500), qr: /b[\s-]*kash/i.test(method) ? "" : clip(qr, 500) };
         const validUrl = (value) => !value || /^https:\/\/[^\s]+$/i.test(value);
         if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(amount)) || !(invoice.amount > 0) ||
             !["USD", "MYR", "BDT"].includes(currency) || !methods.includes(method) || !validUrl(invoice.link) || !validUrl(invoice.qr) ||

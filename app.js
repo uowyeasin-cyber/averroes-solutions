@@ -381,7 +381,10 @@
           <div class="two"><label>${esc(t("coPhone"))} *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="+60 …"></label><label>${esc(t("coBiz"))}<input name="business" autocomplete="organization"></label></div>
           <div class="two"><label>${esc(t("coCountry"))}<select name="country">${["Malaysia", "Bangladesh", "United States", "United Kingdom", "Other"].map(c => `<option>${c}</option>`).join("")}</select></label><label>${esc(t("coDomain"))}<input name="domain" placeholder="yourbusiness.com"></label></div>
           <label>${esc(t("coNotes"))}<textarea name="notes" rows="3" placeholder="${esc(t("coNotesPh"))}"></textarea></label>
-          <fieldset class="st-pay"><legend>${esc(t("coPay"))}</legend>${t("payOpts").map((o, i) => `<label class="st-radio"><input type="radio" name="pay" value="${esc(o[0])}" ${i ? "" : "checked"}><span><b>${esc(o[0])}</b><small>${esc(o[1])}</small></span></label>`).join("")}</fieldset>
+          ${(() => {
+            const options = paymentOptions(EDIT.data).filter((option) => option.enabled);
+            return options.length ? `<fieldset class="st-pay"><legend>${esc(t("coPay"))}</legend>${options.map((option, i) => `<label class="st-radio"><input type="radio" name="pay" value="${esc(option.name)}" ${i ? "" : "checked"}><span><b>${esc(option.name)}</b><small>${esc(option.note)}</small></span></label>`).join("")}</fieldset>` : "<p>We’ll confirm how you can pay after receiving your order.</p>";
+          })()}
           ${paymentContact()}
           <label class="st-agree"><input type="checkbox" name="agree" required><span>${esc(t("coAgree"))}</span></label>
           <input name="website" class="hp" tabindex="-1" autocomplete="off">
@@ -427,7 +430,7 @@
       <p>${esc(invoice.method)}</p>
       ${o.status === "contacted" ? paymentContact(o.id) : ""}
       ${o.status === "contacted" ? `${invoice.instructions ? `<p style="white-space:pre-wrap">${esc(invoice.instructions)}</p>` : ""}
-      ${invoice.method !== "bKash Merchant" && https(invoice.qr) ? `<img src="${esc(invoice.qr)}" alt="Payment QR code" width="220" referrerpolicy="no-referrer">` : ""}
+      ${!/b[\s-]*kash/i.test(invoice.method) && https(invoice.qr) ? `<img src="${esc(invoice.qr)}" alt="Payment QR code" width="220" referrerpolicy="no-referrer">` : ""}
       ${https(invoice.link) ? `<p><a class="btn solid" href="${esc(invoice.link)}" target="_blank" rel="noopener noreferrer">Open payment page</a></p>` : ""}
       ${o.reference ? `<p>Reference received: <b>${esc(o.reference)}</b>. Awaiting payment verification.</p>` : `
       <form class="st-form" id="paymentReference"><label>Transaction reference<input name="reference" minlength="4" maxlength="80" required></label>
@@ -713,6 +716,6 @@
     if (Object.hasOwn(fonts, layout.font)) document.body.style.fontFamily = fonts[layout.font];
     if (EDIT.brand?.accent) document.documentElement.style.setProperty("--accent", EDIT.brand.accent);
     if (EDIT.brand?.mode && EDIT.brand.mode !== "auto" && !savedTheme) document.documentElement.dataset.theme = EDIT.brand.mode;
-    renderAll(); if (!SB.hidden && st.p && st.step !== "review") { const k = slug(st.p.n); st.p = shopItems().find(x => slug(x.n) === k) || st.p; if (st.step === "product") drawStore(); }
+    renderAll(); if (!SB.hidden && st.p && st.step !== "review") { const k = slug(st.p.n); st.p = shopItems().find(x => slug(x.n) === k) || st.p; if (st.step === "product" || (st.step === "checkout" && !SB.querySelector("#coF")?.matches(":focus-within"))) drawStore(); }
   }).catch(() => {});
 })();

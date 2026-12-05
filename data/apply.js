@@ -62,3 +62,25 @@ function productSeo(p, brand) {
   return { title, meta, from, kw: [p.n, `ready-made ${tagL}`, `buy ${tagL}`, `${tagL} price`, `${tagL} for small business`, `${tagL} Malaysia`, `${tagL} Bangladesh`].join(", "),
     h1: `${p.n}, a ready-made ${tagL} for your brand`, intro: p.lead };
 }
+
+// Public settings contain checkout labels and guidance. Recipient details stay on each invoice.
+function paymentOptions(data) {
+  const defaults = [
+    ["Bank transfer", "View bank details and the amount in your confirmed invoice.", true],
+    ["DuitNow merchant QR", "Request a QR invoice for Malaysia.", true],
+    ["bKash Merchant", "Request a merchant invoice for Bangladesh.", true],
+    ["Hosted checkout", "Request a secure payment link.", true],
+    ["BRAC Bank transfer", "Bank transfer in Bangladesh.", false],
+    ["RHB bank transfer", "Bank transfer in Malaysia.", false],
+    ["Maybank bank transfer", "Bank transfer in Malaysia.", false],
+    ["Other bank transfer", "Ask us to confirm the available bank details.", false],
+  ].map(([name, note, enabled]) => ({ name, note, enabled }));
+  if (!Array.isArray(data?.paymentOptions)) return defaults;
+  const names = new Set();
+  return data.paymentOptions.slice(0, 30).flatMap((entry) => {
+    const name = typeof entry?.name === "string" ? entry.name.trim().slice(0, 80) : "";
+    if (!name || names.has(name.toLowerCase())) return [];
+    names.add(name.toLowerCase());
+    return [{ name, note: typeof entry.note === "string" ? entry.note.trim().slice(0, 240) : "", enabled: entry.enabled === true }];
+  });
+}
