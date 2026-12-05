@@ -623,7 +623,7 @@ footer .logo .wm{height:52px}
 .card h3 a,.sl-info h3 a{color:inherit;text-decoration:none}.card h3 a:hover,.sl-info h3 a:hover{color:var(--accent)}
 .st-more{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 14px;font-weight:600;font-size:.92rem;color:var(--accent);text-decoration:none}.st-more:hover{text-decoration:underline}.st-more .i{width:15px;height:15px}
 </style>
-</head>
+<style>payment-picker{display:block;scroll-margin-top:7rem;margin:1rem 0}payment-picker details{border:1px solid currentColor;border-radius:1rem;padding:1rem;max-width:42rem}payment-picker summary{cursor:pointer;font-weight:700}payment-picker label{display:grid;gap:.4rem;margin:1rem 0}payment-picker select{font:inherit;padding:.65rem;border-radius:.5rem;width:100%;color:#16213b;background:#fff}payment-picker img{display:block;width:min(18rem,100%);height:auto;background:white}payment-picker p{margin:.65rem 0}#paymentContacts{margin-bottom:2rem}</style></head>
 <body>
 <div class="ann" id="ann"><span data-i="annText">New: launch a complete online store in 7 days with</span> <a href="#" data-buy="E-commerce Studio" id="annLink"><span data-i="annLink">E-commerce Studio</span> →</a></div>
 <header class="top" id="top">
@@ -654,7 +654,7 @@ footer .logo .wm{height:52px}
         <p class="lead" data-i="heroLead"></p>
         <div class="ctas">
           <a class="btn solid" href="#shop"><span data-i="heroCta">Shop products</span><svg class="i arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn" href="#quote" data-i="heroCta2">Get a custom quote</a>
+          <a class="btn" href="#quote" data-i="heroCta2">Get a custom quote</a><a class="btn" href="#payment">Payment</a>
         </div>
         <div class="proof" id="stats"></div>
       </div>
@@ -790,6 +790,7 @@ footer .logo .wm{height:52px}
       </form>
     </div>
   </section>
+<section class="wrap" aria-label="Payment options"><payment-picker id="payment"></payment-picker><div id="paymentContacts"></div></section>
 </main>
 
 <footer>
@@ -814,6 +815,7 @@ footer .logo .wm{height:52px}
 <script src="data/projects.js"></script>
 <script src="data/agency.js"></script>
 <script src="data/apply.js"></script>
+<script src="/payment-picker.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

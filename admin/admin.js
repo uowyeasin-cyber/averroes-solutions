@@ -417,17 +417,18 @@
           <button class="btn small" data-shift="1" aria-label="Move down" ${i < options.length - 1 ? "" : "disabled"}>↓</button>
           <button class="btn small" data-remove>Remove</button></div></div>`).join("")}
         <p class="muted">Publish to apply changes to the live site.</p></div>`;
-      $("#view").insertAdjacentHTML("afterbegin", `<form class="panel" id="destinationSettings"><h2>Islami Bank &amp; card payments</h2>
-        <fieldset disabled><div class="grid2">
-        <label class="f">Account holder<input class="t" name="recipient" maxlength="120"></label>
-        <label class="f">Bank transfer account number<input class="t" name="number" inputmode="numeric" maxlength="50"></label>
-        <label class="f">Branch (optional)<input class="t" name="branch" maxlength="120"></label>
-        <label class="f">Hosted card payment link<input class="t" name="cardLink" type="url" maxlength="1000" placeholder="https://"></label>
-        </div><button class="btn primary">Save payment details</button></fieldset>
+      $("#view").insertAdjacentHTML("afterbegin", `<form class="panel" id="destinationSettings"><h2>Payment destinations</h2><fieldset disabled>
+        ${[["brac","BRAC Bank"],["rhb","RHB"],["maybank","Maybank"],["tng","Touch ’n Go"],["islami","Islami Bank Bangladesh"]].map(([id,name])=>`<details><summary>${name}</summary><div class="grid2">
+        <label class="f">Account holder<input class="t" name="${id}Name"></label><label class="f">Account number<input class="t" name="${id}Number"></label>
+        <label class="f">Branch, routing and transfer instructions<textarea class="t" name="${id}Info"></textarea></label><label class="f">QR image URL<input class="t" name="${id}Qr"></label></div></details>`).join("")}
+        <label class="f">bKash merchant number<input class="t" name="bkashMerchant" inputmode="numeric" maxlength="11"></label>
+        <label class="f">Hosted card checkout (e.g. Stripe Payment Link)<input class="t" name="cardLink" type="url"></label>
+        <label class="f">PayPal Business checkout link<input class="t" name="paypalLink" type="url"></label>
+        <button class="btn primary">Save payment details</button></fieldset>
         <p class="muted" role="status">Loading saved details…</p></form>`);
       const form = $("#destinationSettings"), status = $("[role=status]", form);
       api("order?a=destinations").then(({ destinations }) => {
-        for (const input of form.querySelectorAll("input")) input.value = destinations[input.name] || "";
+        for (const input of form.querySelectorAll("input,textarea")) input.value = destinations[input.name] || "";
         form.querySelector("fieldset").disabled = false;
         status.textContent = "Save details here, then enable the method below and publish.";
       }).catch(err => { status.textContent = err.message; });

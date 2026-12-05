@@ -381,10 +381,7 @@
           <div class="two"><label>${esc(t("coPhone"))} *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="+60 …"></label><label>${esc(t("coBiz"))}<input name="business" autocomplete="organization"></label></div>
           <div class="two"><label>${esc(t("coCountry"))}<select name="country">${["Malaysia", "Bangladesh", "United States", "United Kingdom", "Other"].map(c => `<option>${c}</option>`).join("")}</select></label><label>${esc(t("coDomain"))}<input name="domain" placeholder="yourbusiness.com"></label></div>
           <label>${esc(t("coNotes"))}<textarea name="notes" rows="3" placeholder="${esc(t("coNotesPh"))}"></textarea></label>
-          ${(() => {
-            const options = paymentOptions(EDIT.data).filter((option) => option.enabled);
-            return options.length ? `<fieldset class="st-pay"><legend>${esc(t("coPay"))}</legend>${options.map((option, i) => `<label class="st-radio"><input type="radio" name="pay" value="${esc(option.name)}" ${i ? "" : "checked"}><span><b>${esc(option.name)}</b><small>${esc(option.note)}</small></span></label>`).join("")}</fieldset>` : "<p>We’ll confirm how you can pay after receiving your order.</p>";
-          })()}
+          <payment-picker></payment-picker>
           ${paymentContact()}
           <label class="st-agree"><input type="checkbox" name="agree" required><span>${esc(t("coAgree"))}</span></label>
           <input name="website" class="hp" tabindex="-1" autocomplete="off">
@@ -409,7 +406,7 @@
   }
 
   // ---------- receipt, order history and tracking ----------
-  const STATUS = { new: "Received", contacted: "Confirmed", paid: "In progress", done: "Delivered", cancelled: "Cancelled" };
+  const STATUS = { new: "Received", contacted: "Confirmed", paid: "Payment complete", done: "Delivered", cancelled: "Cancelled" };
   const history_ = { get() { try { return JSON.parse(store.get("av-orders") || "[]"); } catch { return []; } },
     save(o) { const list = this.get().filter(x => x.id !== o.id); list.unshift(o); store.set("av-orders", JSON.stringify(list.slice(0, 30))); } };
   const trackUrl = id => (ONLINE ? location.origin + "/" : "https://averroessolutions.vercel.app/") + "#track/" + id;
@@ -427,7 +424,7 @@
     return `<div class="st-box">
       ${paymentContact(o.id)}
       ${paymentHttps(link) ? `<div class="st-acts"><a class="btn solid" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open payment page</a></div>` : ""}
-      ${o.reference ? "" : `<form class="st-form" id="paymentReference"><label>Transaction reference<input name="reference" minlength="4" maxlength="80" required></label>
+      ${o.reference ? "<p>Reference received. We will confirm your payment after matching the transfer.</p>" : `<form class="st-form" id="paymentReference"><label>Transaction reference<input name="reference" minlength="4" maxlength="80" required></label>
       <button class="btn" type="submit">Submit reference</button><p class="st-note" role="status"></p></form>`}</div>`;
   }
   function receipt(o) {
@@ -678,6 +675,8 @@
   const waNum = () => String(SITE.whatsapp || "").replace(/\D/g, "");
   const waLink = msg => `https://wa.me/${waNum()}${msg ? "?text=" + encodeURIComponent(msg) : ""}`;
   function setContact() {
+    const contacts = document.getElementById("paymentContacts");
+    if (contacts) contacts.innerHTML = paymentContact() + '<a class="btn" href="#track">Open my invoice</a>';
     $("#wa").textContent = SITE.phone || "+" + waNum(); $("#mail").textContent = SITE.email || "";
     $("#waLine").href = waLink(`Hi ${AGENCY.name}, I'd like to talk about a project.`);
     $("#mailLine").href = SITE.email ? "mailto:" + SITE.email : "#"; $("#mailLine").hidden = !SITE.email;
