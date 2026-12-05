@@ -289,37 +289,37 @@ const TESTIMONIALS=[];
 const PACKAGE_TABS={apps:"Apps",dev:"Websites",uiux:"UI/UX",seo:"SEO",ai:"AI agents",design:"Design & video"};
 const PACKAGES={
   apps:[
-    {t:"Free consultation",f:"Discuss your requirements and see relevant examples before choosing a paid plan.",price:"Free",d:"Try first",l:["Initial scope discussion","Examples of relevant work","No payment required"]},
+    {t:"Consultation & prototype",f:"Discuss your requirements and review a free prototype before choosing a paid plan.",price:"Free",d:"Try first",l:["Free consultation","Free initial prototype","Choose a paid plan only if you want to proceed"]},
     {t:"Starter app",f:"A first version of your idea that people can install and use.",price:"From USD 49",d:"Launch fast",l:["Installable app for Android, iPhone & web (PWA)","Up to 5 screens","Login and a simple database","Published and live for you"]},
     {t:"Business app",f:"An app your customers or team use every day.",price:"From USD 99",d:"Most popular",pop:1,l:["Everything in Starter app","User accounts and admin dashboard","Payments, bookings or orders","Push notifications and offline mode","2 months of fixes after launch"]},
     {t:"Custom platform",f:"A bigger product with several user types or AI features.",price:"From USD 149",d:"Custom build",l:["Several roles (customer, staff, admin)","AI features such as chat or smart search","Integrations and APIs","Tests and documentation"]},
   ],
   dev:[
-    {t:"Free consultation",f:"Discuss your requirements and see relevant examples before choosing a paid plan.",price:"Free",d:"Try first",l:["Initial scope discussion","Examples of relevant work","No payment required"]},
+    {t:"Consultation & prototype",f:"Discuss your requirements and review a free prototype before choosing a paid plan.",price:"Free",d:"Try first",l:["Free consultation","Free initial prototype","Choose a paid plan only if you want to proceed"]},
     {t:"Portfolio or landing page",f:"One polished site that shows who you are or what you sell.",price:"From USD 49",d:"Fast turnaround",l:["Responsive, mobile-first design","Contact form or WhatsApp button","Basic SEO and analytics","Deployed live for you"]},
     {t:"Business website",f:"A multi-page site you can grow.",price:"From USD 99",d:"Most popular",pop:1,l:["Up to 6 pages in Next.js","Your brand, copy and images","Fast load and good Lighthouse score","Hosting and domain setup"]},
     {t:"Web app or store",f:"Accounts, data, payments or a dashboard.",price:"From USD 149",d:"Custom build",l:["Login and user accounts","Database (PostgreSQL or MySQL)","Payments, orders or bookings","Admin dashboard","Tests and documentation"]},
   ],
   uiux:[
-    {t:"Free consultation",f:"Discuss your requirements and see relevant examples before choosing a paid plan.",price:"Free",d:"Try first",l:["Initial scope discussion","Examples of relevant work","No payment required"]},
+    {t:"Consultation & prototype",f:"Discuss your requirements and review a free prototype before choosing a paid plan.",price:"Free",d:"Try first",l:["Free consultation","Free initial prototype","Choose a paid plan only if you want to proceed"]},
     {t:"Screen design",f:"A few key screens designed properly.",price:"From USD 49",d:"Quick start",l:["Up to 5 app or web screens","Mobile and desktop versions","Figma source file","2 rounds of revisions"]},
     {t:"Full UI/UX design",f:"A whole app or website, ready to build.",price:"From USD 99",d:"Most popular",pop:1,l:["Wireframes and user flow","All screens, mobile and desktop","Clickable prototype","Developer handoff"]},
     {t:"Design system",f:"One consistent look across every product.",price:"From USD 149",d:"Complete system",l:["Colours, type and spacing tokens","Buttons, forms and components","Usage guidelines","Figma library"]},
   ],
   seo:[
-    {t:"Free consultation",f:"Discuss your requirements and see relevant examples before choosing a paid plan.",price:"Free",d:"Try first",l:["Initial scope discussion","Examples of relevant work","No payment required"]},
+    {t:"Consultation & prototype",f:"Discuss your requirements and review a free prototype before choosing a paid plan.",price:"Free",d:"Try first",l:["Free consultation","Free initial prototype","Choose a paid plan only if you want to proceed"]},
     {t:"SEO setup",f:"Get a new or existing site ready for Google.",price:"From USD 49",d:"One-time",l:["Titles, descriptions and headings","Sitemap, robots.txt and structured data","Google Search Console setup","Speed and mobile check"]},
     {t:"SEO growth",f:"Climb for the searches that bring customers.",price:"From USD 99",d:"Most popular",pop:1,l:["Keyword research for your market","New and improved pages each month","Technical fixes and speed work","Monthly ranking report"]},
     {t:"Local SEO",f:"Show up on Google Maps in your area.",price:"From USD 149",d:"For local shops",l:["Google Business Profile setup","Local keywords and pages","Reviews and photos guidance","Bangla and English listings"]},
   ],
   ai:[
-    {t:"Free consultation",f:"Discuss your requirements and see relevant examples before choosing a paid plan.",price:"Free",d:"Try first",l:["Initial scope discussion","Examples of relevant work","No payment required"]},
+    {t:"Consultation & prototype",f:"Discuss your requirements and review a free prototype before choosing a paid plan.",price:"Free",d:"Try first",l:["Free consultation","Free initial prototype","Choose a paid plan only if you want to proceed"]},
     {t:"AI assistant",f:"A smart assistant that answers your customers 24/7.",price:"From USD 49",d:"Quick win",l:["Chatbot for your website or WhatsApp","Trained on your products, prices and FAQs","Hands over to you when needed","Setup and testing included"]},
     {t:"AI automation",f:"Take repetitive work off your team's plate.",price:"From USD 99",d:"Most popular",pop:1,l:["Automated replies, bookings and follow-ups","Forms, sheets, emails and reports connected","AI that sorts, summarises and drafts","1 month of support and tweaks"]},
     {t:"AI agent",f:"An agent that takes real actions in your business tools.",price:"From USD 149",d:"Custom build",l:["AI features inside your own app or dashboard","Gemini, OpenAI or other models","Your data kept private and secure","Tests and documentation"]},
   ],
   design:[
-    {t:"Free consultation",f:"Discuss your requirements and see relevant examples before choosing a paid plan.",price:"Free",d:"Try first",l:["Initial scope discussion","Examples of relevant work","No payment required"]},
+    {t:"Consultation & prototype",f:"Discuss your requirements and review a free prototype before choosing a paid plan.",price:"Free",d:"Try first",l:["Free consultation","Free initial prototype","Choose a paid plan only if you want to proceed"]},
     {t:"Starter",f:"A single piece that needs to look right.",price:"From USD 49",d:"Fast turnaround",l:["Logo, poster, flyer or 3 social posts","2 concepts to choose from","Print and web files","2 rounds of revisions"]},
     {t:"Brand kit",f:"A new shop, restaurant or page getting started.",price:"From USD 99",d:"Most popular",pop:1,l:["Logo with colour and type system","Menu or brochure, print-ready","5 social posts and a cover","Source files included","3 rounds of revisions"]},
     {t:"Full launch",f:"Everything a launch needs, in one style.",price:"From USD 149",d:"Complete system",l:["Everything in Brand kit","LED or TV menu board","Promo video or reel","Launch campaign posts","Priority support"]},

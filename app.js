@@ -173,11 +173,10 @@
     const main = SERVICES.slice(0, 6), rest = SERVICES.slice(6);
     $("#svcMore").innerHTML = rest.length ? `<span>${esc(t("alsoDo"))}</span>` + rest.map(s => ONLINE && s.go ? `<a href="/services/${esc(s.go)}">${esc(s.t)}</a>` : `<a href="#quote" data-pick="${esc(s.t)}">${esc(s.t)}</a>`).join("") : "";
     $("#bento").innerHTML = main.map(s => { const category = servicePackage[s.go];
-      const plans = PACKAGES[category] || [];
-      const prices = plans.map(p => p.price?.replace(/^From\s+/i, "")).filter(p => priceNum(p) != null);
+      const hasFreePlan = PACKAGES[category]?.[0]?.price === "Free";
       return `<a class="svr reveal" href="${category ? "#pricing" : "#quote"}" ${category ? `data-t="${esc(category)}"` : `data-pick="${esc(s.t)}"`}><span class="ic"><svg viewBox="0 0 24 24">${s.i}</svg></span>
         <div><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p></div>
-        ${prices.length ? `<span class="pr"><b>Free consultation</b><small>${esc(prices.join(" · "))}</small></span>` : ""}
+        ${hasFreePlan ? `<span class="pr"><b>Free</b></span>` : ""}
         <span class="go">${ic("arr")}</span></a>`;
     }).join("");
   }
@@ -247,7 +246,7 @@
       return `<article class="plan ${p.pop ? "pop" : ""}" style="--i:${PACKAGES[tab].indexOf(p)}"><span class="tag">${esc(p.pop ? t("popular") : p.d)}</span><h3>${esc(p.t)}</h3><p>${esc(p.f)}</p>
         <div class="amt">${m ? `<small>${esc(t("from"))}</small>${esc(m[1])}` : esc(p.price || "Custom quote")}</div>
         <ul>${p.l.map(x => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul>
-        <a class="btn ${p.pop ? "solid" : ""}" href="#quote" data-pick="${esc(PACKAGE_TABS[tab] + " · " + p.t)}">${esc(p.price === "Free" ? "Request free consultation" : t("choose"))}${ic("arr", "i arr")}</a></article>`;
+        <a class="btn ${p.pop ? "solid" : ""}" href="#quote" data-pick="${esc(PACKAGE_TABS[tab] + " · " + p.t)}">${esc(p.price === "Free" ? "Request free prototype" : t("choose"))}${ic("arr", "i arr")}</a></article>`;
     }).join("");
   }
   function movePill() {
