@@ -86,7 +86,7 @@
   const chip = n => n >= 80 ? `<span class="chip good">Good</span>` : n >= 50 ? `<span class="chip warn">Needs work</span>` : `<span class="chip bad">Weak</span>`;
 
   // ---------- shell ----------
-  const ROOMS = [["overview", "Overview", "home"], ["orders", "Orders", "cart"], ["autopilot", "AI autopilot", "spark"], ["content", "Website text", "text"], ["brand", "Brand, header & footer", "brandi"], ["photos", "Photos", "img"], ["services", "Services & prices", "tag"], ["projects", "Projects & shop", "box"], ["reviews", "Client reviews", "star"], ["faq", "Questions", "q"], ["contact", "Contact & numbers", "phone"], ["seo", "Pages & SEO", "seo"], ["guides", "Guides", "guide"], ["keywords", "Keyword ideas", "kw"], ["theme", "Look & feel", "theme"], ["publish", "Publish & history", "pub"], ["setup", "Setup", "setup"]];
+  const ROOMS = [["overview", "Overview", "home"], ["orders", "Orders", "cart"], ["autopilot", "AI autopilot", "spark"], ["content", "Website text", "text"], ["brand", "Brand, header & footer", "brandi"], ["photos", "Photos", "img"], ["services", "Services & prices", "tag"], ["projects", "Projects & shop", "box"], ["reviews", "Client reviews", "star"], ["faq", "Questions", "q"], ["contact", "Contact & numbers", "phone"], ["seo", "Pages & SEO", "seo"], ["guides", "Guides", "guide"], ["keywords", "Keyword ideas", "kw"], ["theme", "Look & feel", "theme"], ["layout", "Homepage layout", "text"], ["publish", "Publish & history", "pub"], ["setup", "Setup", "setup"]];
   let room = (location.hash.slice(1) && ROOMS.some(r => r[0] === location.hash.slice(1))) ? location.hash.slice(1) : "overview";
 
   function shell() {
@@ -291,6 +291,27 @@
         } catch (err) { toast(err.message, 4000); } finally { busy(b, false); }
       }));
     },
+    layout() {
+      const layout = ((S.data ||= {}).layout ||= {});
+      const sections = { shop: "Shop", spotlight: "Featured product", why: "Why us", services: "Services", pricing: "Pricing", process: "Process", work: "Work & projects", reviews: "Reviews", founder: "Founder", faq: "FAQ", quote: "Get a quote" };
+      const order = [...new Set([...(layout.order || []), ...Object.keys(sections)])].filter(id => Object.hasOwn(sections, id));
+      $("#view").innerHTML = `<div class="panel"><header><div><h2>Homepage layout</h2><p class="muted">Move sections up or down and choose which appear. Publish when ready.</p></div></header>
+        <label class="f">Body font<select class="t" id="bodyFont">${[["system","System sans"],["classic","Classic serif"],["neutral","Arial"]].map(([id,name]) => `<option value="${id}" ${(layout.font || "system") === id ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+        ${order.map((id, index) => `<div class="row"><label><input type="checkbox" data-section="${id}" ${layout.hidden?.includes(id) ? "" : "checked"}> ${sections[id]}</label>
+          <button class="btn small" data-move="${index},-1" aria-label="Move ${sections[id]} up" ${index ? "" : "disabled"}>↑</button>
+          <button class="btn small" data-move="${index},1" aria-label="Move ${sections[id]} down" ${index < order.length - 1 ? "" : "disabled"}>↓</button></div>`).join("")}</div>`;
+      $("#bodyFont").onchange = e => { layout.font = e.target.value; setDirty(); };
+      $$("[data-section]").forEach(input => input.onchange = () => {
+        const hidden = new Set(layout.hidden || []);
+        if (input.checked) hidden.delete(input.dataset.section); else hidden.add(input.dataset.section);
+        layout.hidden = [...hidden]; setDirty();
+      });
+      $$("[data-move]").forEach(button => button.onclick = () => {
+        const [from, delta] = button.dataset.move.split(",").map(Number);
+        [order[from], order[from + delta]] = [order[from + delta], order[from]];
+        layout.order = order; setDirty(); VIEWS.layout();
+      });
+    },
     theme() {
       const cur = S.brand.accent || "#1f3fd8", mode = S.brand.mode || "auto";
       const sw = [["#1f3fd8", "Averroes blue"], ["#0f766e", "Teal"], ["#7c3aed", "Violet"], ["#c2410c", "Burnt orange"], ["#be123c", "Ruby"], ["#0e1430", "Ink"]];
@@ -385,7 +406,7 @@
     // ---------- Orders ----------
     async orders() {
       const f = VIEWS.orders.f || "order";
-      $("#view").innerHTML = `<div class="panel"><header><div><h2>Orders</h2><p class="muted">Every order, custom quote request and "notify me" sign-up. Nobody is charged on the website: contact the buyer, send the invoice, then mark the order.</p></div>
+      $("#view").innerHTML = `<div class="panel"><header><div><h2>Orders</h2><p class="muted">Every order, custom quote request and "notify me" sign-up. Confirm the amount, issue payment instructions, and mark Paid after checking the funds in your provider account.</p></div>
         <div class="seg2">${[["order", "Orders"], ["quote", "Quote requests"], ["review", "Client reviews"], ["waitlist", "Notify me"]].map(([k, l]) => `<button class="btn small ${k === f ? "primary" : ""}" data-of="${k}">${l}</button>`).join("")}</div></header><div id="olist"><p class="muted">Loading…</p></div></div>`;
       $$("[data-of]").forEach(b => b.addEventListener("click", () => { VIEWS.orders.f = b.dataset.of; VIEWS.orders(); }));
       let list = [];
@@ -396,10 +417,22 @@
       $("#olist").innerHTML = list.length ? list.map(o => `<details class="ed" ${o.status === "new" ? "open" : ""}><summary><span><b>${esc(o.id)} · ${esc(o.product)}${o.plan ? " · " + esc(o.plan) : ""}</b><span class="muted"> · ${esc(o.name)} · ${new Date(o.at).toLocaleString()}</span></span>
           <span class="chip ${o.status === "new" ? "warn" : o.status === "cancelled" ? "bad" : "good"}">${esc((ST.find(x => x[0] === o.status) || ST[0])[1])}</span></summary>
         <div class="edbody"><div class="grid2">
-          ${[["Price", o.price], ["Payment", o.pay], ["Email", o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Your order " + o.id)}">${esc(o.email)}</a>` : ""], ["Phone", o.phone ? `<a href="${wa(o.phone)}" target="_blank" rel="noopener">${esc(o.phone)} (WhatsApp)</a>` : ""],
-             ["Rating", o.kind === "review" ? "★".repeat(o.rating || 5) : ""], ["Role", o.role], ["Service", o.service], ["Budget", o.budget], ["Business", o.business], ["Country", o.country], ["Domain", o.domain]].filter(r => r[1]).map(([k, v]) => `<div><span class="muted">${k}</span><div>${/^</.test(v) ? v : esc(v)}</div></div>`).join("")}</div>
+          ${[["Price", o.price], ["Preferred payment", o.pay], ["Transaction reference", o.reference], ["Email", o.email], ["Phone", o.phone], ["Rating", o.kind === "review" ? "★".repeat(o.rating || 5) : ""], ["Role", o.role], ["Service", o.service], ["Budget", o.budget], ["Business", o.business], ["Country", o.country], ["Domain", o.domain]].filter(r => r[1]).map(([k, v]) => `<div><span class="muted">${k}</span><div>${esc(v)}</div></div>`).join("")}</div>
           ${o.notes ? `<div><span class="muted">Notes</span><p style="white-space:pre-wrap;margin:4px 0 0">${esc(o.notes)}</p></div>` : ""}
           ${f === "review" ? `<div class="row"><button class="btn small primary" type="button" data-rvok="${esc(o.id)}">${icon("plus")}Show on the website</button><span class="muted">Adds it to Client reviews, where you can edit it before you publish.</span></div>` : ""}
+          ${o.invoice ? `<p>Invoice: <b>${esc(o.invoice.currency)} ${esc(o.invoice.amount)} · ${esc(o.invoice.method)}</b></p>` : ""}
+          ${f === "order" && ["new", "contacted"].includes(o.status) && !o.reference ? `<form class="panel" data-invoice="${esc(o.id)}">
+            <h3>${o.invoice ? "Edit invoice" : "Issue payment invoice"}</h3>
+            <div class="grid2">
+            <label class="f">Amount<input class="t" name="amount" type="number" min="0.01" step="0.01" required value="${esc(o.invoice?.amount ?? "")}"></label>
+            <label class="f">Currency<select class="t" name="currency">${["USD", "MYR", "BDT"].map(x => `<option ${x === o.invoice?.currency ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+            <label class="f">Payment method<select class="t" name="method">${["BRAC Bank transfer", "RHB bank transfer", "Maybank bank transfer", "DuitNow merchant QR", "bKash Merchant", "Hosted checkout", "Other bank transfer"].map(x => `<option ${x === o.invoice?.method ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+            <label class="f">Hosted payment link (HTTPS)<input class="t" name="link" type="url" value="${esc(o.invoice?.link)}"></label>
+            <label class="f">Merchant QR image URL (HTTPS)<input class="t" name="qr" type="url" value="${esc(o.invoice?.qr)}"></label>
+            <label class="f">Payment instructions<textarea class="t" name="instructions" maxlength="1200">${esc(o.invoice?.instructions)}</textarea></label></div>
+            <button class="btn small primary">Save invoice</button>
+            <p class="muted">The buyer can see the invoice under Track Order using their order number and checkout email.</p>
+          </form>` : ""}
           ${f !== "waitlist" ? `<label class="f" style="max-width:260px">Status<select class="t" data-ost="${esc(o.id)}">${ST.map(([k, l]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}</div></details>`).join("")
         : `<p class="muted">${DEMO ? "Orders show here on the live site." : f === "order" ? "No orders yet. They appear here as soon as someone checks out." : f === "quote" ? "No quote requests yet. They come from the form at the bottom of the site." : f === "review" ? "No reviews sent yet. Clients can send one with Write a review on the site." : "No sign-ups yet."}</p>`;
       $$("[data-rvok]").forEach(b => b.addEventListener("click", async () => {
@@ -409,6 +442,15 @@
         D.reviews.unshift({ id: Date.now().toString(36), from: o.id, name: o.name, role: o.role || "", company: o.business || "", country: o.country || "", project: o.product && o.product !== "Review" ? o.product : "", rating: o.rating || 5, text: o.notes });
         setDirty(); try { if (!DEMO) await api("order", { method: "PATCH", body: { id: o.id, status: "done" } }); } catch {}
         toast("Added to Client reviews. Press Publish to show it."); VIEWS.reviews.open = D.reviews[0].id; show("reviews");
+      }));
+      $$("[data-invoice]").forEach(form => form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const submit = form.querySelector("button");
+        submit.disabled = true;
+        try {
+          await api("order", { method: "PATCH", body: { id: form.dataset.invoice, invoice: Object.fromEntries(new FormData(form)) } });
+          toast("Invoice saved."); VIEWS.orders();
+        } catch (err) { toast(err.message, 4000); submit.disabled = false; }
       }));
       $$("[data-ost]").forEach(sel => sel.addEventListener("change", async () => { try { await api("order", { method: "PATCH", body: { id: sel.dataset.ost, status: sel.value } }); toast("Order updated."); VIEWS.orders(); } catch (err) { toast(err.message, 4000); } }));
     },

@@ -382,6 +382,7 @@
           <div class="two"><label>${esc(t("coCountry"))}<select name="country">${["Malaysia", "Bangladesh", "United States", "United Kingdom", "Other"].map(c => `<option>${c}</option>`).join("")}</select></label><label>${esc(t("coDomain"))}<input name="domain" placeholder="yourbusiness.com"></label></div>
           <label>${esc(t("coNotes"))}<textarea name="notes" rows="3" placeholder="${esc(t("coNotesPh"))}"></textarea></label>
           <fieldset class="st-pay"><legend>${esc(t("coPay"))}</legend>${t("payOpts").map((o, i) => `<label class="st-radio"><input type="radio" name="pay" value="${esc(o[0])}" ${i ? "" : "checked"}><span><b>${esc(o[0])}</b><small>${esc(o[1])}</small></span></label>`).join("")}</fieldset>
+          ${paymentContact()}
           <label class="st-agree"><input type="checkbox" name="agree" required><span>${esc(t("coAgree"))}</span></label>
           <input name="website" class="hp" tabindex="-1" autocomplete="off">
           <div class="st-acts"><button class="btn" type="button" data-go="product">${esc(t("coBack"))}</button><button class="btn solid" type="submit">${esc(t("coPlace"))}${ic("arr", "i arr")}</button></div>
@@ -411,6 +412,27 @@
     save(o) { const list = this.get().filter(x => x.id !== o.id); list.unshift(o); store.set("av-orders", JSON.stringify(list.slice(0, 30))); } };
   const trackUrl = id => (ONLINE ? location.origin + "/" : "https://averroessolutions.vercel.app/") + "#track/" + id;
   const when = at => { try { return new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
+  function paymentContact(id = "") {
+    const message = id ? `Please confirm the payment details for my order ${id}.` : "Please confirm the available payment methods before I pay.";
+    const email = SITE.email ? `<a class="btn" href="mailto:${esc(SITE.email)}?subject=${encodeURIComponent("Confirm payment details" + (id ? " · " + id : ""))}">Email us</a>` : "";
+    const whatsapp = SITE.whatsapp ? `<a class="btn" href="${waLink(message)}" target="_blank" rel="noopener noreferrer">Confirm on WhatsApp</a>` : "";
+    return email || whatsapp ? `<div><p>Confirm the amount and recipient with us before sending payment.</p><div class="st-acts wrap">${email}${whatsapp}</div></div>` : "";
+  }
+  function paymentInvoice(o) {
+    const invoice = o.invoice;
+    if (!invoice) return "";
+    const amount = new Intl.NumberFormat(undefined, { style: "currency", currency: invoice.currency }).format(invoice.amount);
+    const https = value => /^https:\/\/[^\s]+$/i.test(value || "");
+    return `<div class="st-box"><b class="st-bh">Payment invoice · ${esc(amount)}</b>
+      <p>${esc(invoice.method)}</p>
+      ${o.status === "contacted" ? paymentContact(o.id) : ""}
+      ${o.status === "contacted" ? `${invoice.instructions ? `<p style="white-space:pre-wrap">${esc(invoice.instructions)}</p>` : ""}
+      ${invoice.method !== "bKash Merchant" && https(invoice.qr) ? `<img src="${esc(invoice.qr)}" alt="Payment QR code" width="220" referrerpolicy="no-referrer">` : ""}
+      ${https(invoice.link) ? `<p><a class="btn solid" href="${esc(invoice.link)}" target="_blank" rel="noopener noreferrer">Open payment page</a></p>` : ""}
+      ${o.reference ? `<p>Reference received: <b>${esc(o.reference)}</b>. Awaiting payment verification.</p>` : `
+      <form class="st-form" id="paymentReference"><label>Transaction reference<input name="reference" minlength="4" maxlength="80" required></label>
+      <button class="btn" type="submit">Submit reference</button><p class="st-note" role="status"></p></form>`}` : ""}</div>`;
+  }
   function receipt(o) {
     const st_ = o.status || "new", rows = [["Customer", o.name], ["Email", o.email], ["Phone", o.phone], ["Business", o.business], ["Country", o.country], ["Domain", o.domain], ["Payment method", o.pay]].filter(r => r[1]);
     return `<div class="rcpt" id="rcpt">
@@ -455,7 +477,7 @@
           ${r ? `<div class="trk-res">
             ${r.status === "cancelled" ? "" : `<ol class="tl">${steps.map((s, i) => `<li class="${i <= at ? "on" : ""}">${esc(STATUS[s])}</li>`).join("")}</ol>`}
             <p class="trk-msg"><b>${esc(r.statusLabel)}.</b> ${esc(r.statusText || "")}</p>
-            ${receipt(r)}<div class="st-acts wrap">${rcActs(r)}</div></div>` : ""}
+            ${receipt(r)}${paymentInvoice(r)}<div class="st-acts wrap">${rcActs(r)}</div></div>` : ""}
         </div>
         <aside class="st-side"><div class="st-box"><b class="st-bh">${esc(t("trackMine"))}</b>
           ${mine.length ? `<div class="mine">${mine.map(o => `<button type="button" data-mine="${esc(o.id)}"><span><b>${esc(o.id)}</b><small>${esc(o.product || "")}${o.plan ? " · " + esc(o.plan) : ""} · ${esc(when(o.at))}</small></span>${ic("right")}</button>`).join("")}</div>` : `<p class="muted2">${esc(t("trackNone"))}</p>`}
@@ -511,6 +533,15 @@
   });
   SB.addEventListener("change", e => { if (e.target.name === "rating") { const v = +e.target.value; $$(".st-stars label", SB).forEach((l, i) => l.classList.toggle("on", i < v)); } });
   SB.addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "revF") return sendReview(e.target);
+    if (e.target.id === "paymentReference") {
+      const form = e.target, button = form.querySelector("button");
+      button.disabled = true;
+      fetch("/api/order?a=payment-reference", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: tk.id, email: tk.email, reference: new FormData(form).get("reference") }) })
+        .then(async r => { if (!r.ok) throw new Error((await r.json()).error); await lookup(); })
+        .catch(err => { form.querySelector("[role=status]").textContent = err.message; button.disabled = false; });
+      return;
+    }
     if (e.target.id === "trkF") { const f = new FormData(e.target); tk.id = String(f.get("id") || "").trim().toUpperCase(); tk.email = String(f.get("email") || "").trim(); return lookup(); } sendOrder(e.target, e.target.id === "notifyF" ? "waitlist" : "order"); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !SB.hidden) closeStore(); });
   addEventListener("popstate", () => { const m = location.hash.match(/^#buy\/(.+)$/), k = location.hash.match(/^#track(?:\/(.+))?$/); if (m) openStore(m[1]); else if (k) openTrack(k[1]); else if (!SB.hidden) closeStore(true); });
@@ -667,6 +698,19 @@
       STATS = X.STATS; FEATURED = X.FEATURED; AGENCY.name = X.AGENCY.name; AGENCY.portfolio = X.AGENCY.portfolio;
       IMGO = EDIT.data.images || {}; setContact(); setLinks();
     }
+    const layout = EDIT.data?.layout || {};
+    const home = document.getElementById("home");
+    const movable = [...home.children].filter(node => node.matches("section[id]"));
+    const allowed = new Map(movable.map(node => [node.id, node]));
+    const order = Array.isArray(layout.order) ? layout.order : [];
+    for (const id of new Set([...order, ...allowed.keys()])) {
+      const node = allowed.get(id);
+      if (!node) continue;
+      home.append(node);
+      if (layout.hidden?.includes(id)) node.style.display = "none";
+    }
+    const fonts = { system: "system-ui, sans-serif", classic: "Georgia, serif", neutral: "Arial, sans-serif" };
+    if (Object.hasOwn(fonts, layout.font)) document.body.style.fontFamily = fonts[layout.font];
     if (EDIT.brand?.accent) document.documentElement.style.setProperty("--accent", EDIT.brand.accent);
     if (EDIT.brand?.mode && EDIT.brand.mode !== "auto" && !savedTheme) document.documentElement.dataset.theme = EDIT.brand.mode;
     renderAll(); if (!SB.hidden && st.p && st.step !== "review") { const k = slug(st.p.n); st.p = shopItems().find(x => slug(x.n) === k) || st.p; if (st.step === "product") drawStore(); }

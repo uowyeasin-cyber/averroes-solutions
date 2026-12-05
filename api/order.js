@@ -3,8 +3,10 @@
 // GET ?id=&email= (public): one order, only when the number and checkout email match (receipt and tracking).
 // GET (owner): every order, newest first. PATCH (owner) { id, status }: marks an order new / contacted / paid / done / cancelled.
 import crypto from "node:crypto";
-import { guard, query, readJSON, send, store } from "./_lib.js";
+import { guard, query, readJSON, send, store, settings, siteData } from "./_lib.js";
 import { findOrder, publicView, limited } from "./_orders.js";
+
+import { paymentData, paymentView } from "./_payments.js";
 
 const STATUS = ["new", "contacted", "paid", "done", "cancelled"];
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
@@ -28,11 +30,30 @@ async function activateEasyLife(req, res) {
   }
 }
 
+async function orderFile(id) {
+  if (!/^(AV|QT|WL|RV)-[0-9A-F]{6}$/.test(id || "")) return null;
+  return (await store.list("orders/")).find((item) => item.pathname.includes(`-${id}-`));
+}
+
 export default async function handler(req, res) {
   try {
     if (req.method === "POST") {
       if (query(req).get("a") === "easy-life") return activateEasyLife(req, res);
       const b = await readJSON(req, 20_000);
+      if (query(req).get("a") === "payment-reference") {
+        if (limited(req, 12, 10 * 60e3)) return send(res, 429, { error: "Please wait before trying again." });
+        const order = await findOrder(b.id, b.email);
+        if (order?.kind !== "order" || order.status !== "contacted") return send(res, 404, { error: "No payable invoice found." });
+        const payment = paymentData(order);
+        if (!payment.invoice) return send(res, 409, { error: "The invoice has not been issued yet." });
+        const reference = clip(b.reference, 81);
+        if (!/^[A-Za-z0-9][A-Za-z0-9 ./_-]{3,79}$/.test(reference)) return send(res, 400, { error: "Enter the transaction reference from your provider." });
+        if (payment.reference) return send(res, payment.reference === reference ? 200 : 409, { error: "A reference is already on file. Contact us to correct it." });
+        const item = await orderFile(order.id);
+        if (!item) return send(res, 404, { error: "Order not found." });
+        await store.put(item.pathname, JSON.stringify({ ...order, paymentRecord: paymentData(order, { ...payment, reference }) }), "application/json", { overwrite: true });
+        return send(res, 200, { ok: true });
+      }
       if (b.website) return send(res, 200, { id: "AV-OK" }); // bots fill the hidden field
       const kind = ["waitlist", "quote", "review"].includes(b.kind) ? b.kind : "order";
       const o = {
@@ -42,6 +63,13 @@ export default async function handler(req, res) {
         budget: clip(b.budget, 60), service: clip(b.service, 160), role: clip(b.role, 80),
         rating: Math.min(5, Math.max(1, parseInt(b.rating, 10) || 5)),
       };
+      if (kind === "order" && o.product !== "Easy Life") {
+        const S = (await settings()).content, D = await siteData(S);
+        const product = D.productList(D, S.data).find((p) => p.n === o.product && p.status !== "soon" && !p.freeOnly);
+        const plan = product?.plans.find((p) => p.t === o.plan);
+        if (!product || (!plan && product.plans.length)) return send(res, 400, { error: "Choose an available product and plan." });
+        o.price = plan?.price || product.price || "";
+      }
       if (kind === "order" && o.product === "Easy Life") {
         if (o.plan !== "Easy Life Premium") return send(res, 400, { error: "Select Easy Life Premium." });
         o.price = "USD 10 / year";
@@ -59,21 +87,35 @@ export default async function handler(req, res) {
       if (q.get("id")) {
         if (limited(req, 20, 10 * 60e3)) return send(res, 429, { error: "Too many tries. Please wait a few minutes." });
         const o = await findOrder(q.get("id"), q.get("email"));
-        return o ? send(res, 200, { order: publicView(o) }) : send(res, 404, { error: "We could not find that order. Check the order number and the email you used at checkout." });
+        return o ? send(res, 200, { order: { ...publicView(o), ...paymentData(o) } }) : send(res, 404, { error: "We could not find that order. Check the order number and the email you used at checkout." });
       }
       if (!guard(req, res)) return;
       const items = (await store.list("orders/")).slice(0, 300);
-      const orders = (await Promise.all(items.map((i) => store.getJSON(i).then((o) => ({ ...o, file: i.pathname })).catch(() => null)))).filter(Boolean);
+      const orders = (await Promise.all(items.map((i) => store.getJSON(i).then((o) => paymentView(o)).catch(() => null)))).filter(Boolean);
       return send(res, 200, { orders });
     }
     if (req.method === "PATCH") {
       if (!guard(req, res, { write: true })) return;
       const b = await readJSON(req, 5_000);
-      if (!STATUS.includes(b.status)) return send(res, 400, { error: "Unknown status." });
-      const item = (await store.list("orders/")).find((i) => i.pathname.includes(`-${String(b.id).replace(/[^A-Z0-9-]/gi, "")}-`));
+      if (!b.invoice && !STATUS.includes(b.status)) return send(res, 400, { error: "Unknown status." });
+      const item = await orderFile(b.id);
       if (!item) return send(res, 404, { error: "No such order." });
       const o = await store.getJSON(item);
       const updated = new Date().toISOString();
+      if (b.invoice) {
+        const old = paymentData(o);
+        if (o.kind !== "order" || !["new", "contacted"].includes(o.status) || old.reference) return send(res, 409, { error: "This invoice can no longer be edited." });
+        const { amount, currency, method, instructions, link, qr } = b.invoice;
+        const methods = ["BRAC Bank transfer", "RHB bank transfer", "Maybank bank transfer", "DuitNow merchant QR", "bKash Merchant", "Hosted checkout", "Other bank transfer"];
+        const invoice = { amount: Number(amount), currency, method, instructions: clip(instructions, 1200), link: clip(link, 500), qr: method === "bKash Merchant" ? "" : clip(qr, 500) };
+        const validUrl = (value) => !value || /^https:\/\/[^\s]+$/i.test(value);
+        if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(amount)) || !(invoice.amount > 0) ||
+            !["USD", "MYR", "BDT"].includes(currency) || !methods.includes(method) || !validUrl(invoice.link) || !validUrl(invoice.qr) ||
+            !(invoice.instructions || invoice.link || invoice.qr)) return send(res, 400, { error: "Enter a valid invoice amount, method and payment instructions or HTTPS link." });
+        const record = paymentData(o, { invoice });
+        await store.put(item.pathname, JSON.stringify({ ...o, status: "contacted", updated, paymentRecord: record }), "application/json", { overwrite: true });
+        return send(res, 200, { ok: true });
+      }
       const paidAt = o.paidAt || (b.status === "paid" ? updated : undefined);
       await store.put(item.pathname, JSON.stringify({ ...o, status: b.status, updated, paidAt }), "application/json", { overwrite: true });
       return send(res, 200, { ok: true });
