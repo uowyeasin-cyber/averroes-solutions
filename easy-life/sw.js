@@ -1,4 +1,4 @@
-const cacheName = "easy-life-v2";
+const cacheName = "easy-life-v3";
 const launch = "/easy-life/";
 const files = [launch, launch + "app.js", launch + "style.css", launch + "manifest.webmanifest", launch + "icon.svg"];
 self.addEventListener("install", (event) => {

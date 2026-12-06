@@ -25,12 +25,37 @@ const button = (label, action) => {
   element.addEventListener("click", action);
   return element;
 };
+// Compare the note with short topic examples, on device and offline.
+const topics = {
+  Study: "exam class lecture assignment study homework revision library পড়াশোনা পরীক্ষা ক্লাস পড়া",
+  Work: "client meeting project deadline proposal invoice office presentation কাজ অফিস মিটিং প্রজেক্ট",
+  Shopping: "buy shopping groceries milk bread বাজার কিনতে কেনাকাটা দুধ",
+  Health: "doctor medicine exercise appointment gym hospital dentist ডাক্তার ওষুধ ব্যায়াম হাসপাতাল",
+  Money: "rent bill budget payment salary transfer expense টাকা বিল ভাড়া বেতন খরচ"
+};
+const words = text => new Set(text.toLowerCase().normalize().match(/[\p{L}\p{M}\p{N}]+/gu) || []);
+const samples = Object.entries(topics).map(([topic,text])=>[topic,words(text)]);
+function topicOf(item) {
+  const tokens = words(item.text);
+  let best = 0, topic = item.due ? "Reminders" : "General";
+  for (const [label,sample] of samples) {
+    const score = [...sample].filter(word => tokens.has(word)).length / Math.sqrt(sample.size);
+    if (score > best) { best = score; topic = label; }
+  }
+  return topic;
+}
+const filter = byId("note-category");
+for (const label of [...Object.keys(topics),"Reminders","General"]) filter.add(new Option(label));
+filter.onchange = render;
 function list(target, type, describe) {
   byId(target).replaceChildren(...state[type].map((item) => {
     const row = document.createElement("li");
     row.append(describe(item), document.createElement("br"));
     if (type === "tasks") {
       row.dataset.due = isDue(item);
+      const topic = topicOf(item);
+      row.hidden = filter.value !== "All notes" && filter.value !== topic;
+      row.prepend(topic + " · ");
       row.append(button(item.done ? "Reopen" : "Mark done", () => {
         save({ ...state, tasks: state.tasks.map((entry) => entry.id === item.id ? { ...entry, done: !entry.done } : entry) });
       }));
@@ -51,7 +76,8 @@ function refreshReminders() {
 function render() {
   list("entries", "tasks", (item) => item.text + (item.done ? " · Done" : item.due ? " · Due " + new Date(item.due).toLocaleString() : ""));
   list("ledger", "expenses", (item) => item.text + " · " + money(item.amount, item.currency));
-  byId("entries-empty").hidden = !!state.tasks.length;
+  byId("entries-empty").hidden = Array.from(byId("entries").children).some(row => !row.hidden);
+  byId("entries-empty").textContent = state.tasks.length ? "No notes in this category." : "Your saved notes and reminders will appear here.";
   byId("ledger-empty").hidden = !!state.expenses.length;
   setCount("open-count", state.tasks.filter((item) => !item.done).length);
   setCount("expense-count", state.expenses.length);

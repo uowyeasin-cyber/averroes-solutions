@@ -53,14 +53,23 @@ function productList(D, E) {
 function productSeo(p, brand) {
   const num = (x) => { const m = String(x || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : null; };
   const prices = (p.plans || []).map((x) => x.price).filter((x) => num(x) != null).sort((a, b) => num(a) - num(b));
-  const from = prices[0] || p.price || "";
+  const from = p.freeApp ? "Free" : prices[0] || p.price || "";
   const tag = p.tag || "product", tagL = tag.replace(/\b[A-Z](?![A-Z])/g, (c) => c.toLowerCase());
-  const head = `${p.n}: Ready-made ${tag}`;
+  const topics = {
+    "amalnama": "Free Islamic app for prayer times, Quran and hadith",
+    "averroes-code": "Free offline code editor and compiler",
+    "easy-life": "Offline planner for notes, reminders and expenses",
+    "ecommerce-studio": "Online storefront and store management",
+    "portfolio-studio": "Portfolio website for freelancers and designers",
+    "ai-front-desk": "AI chatbot for customer questions and bookings"
+  };
+  const heading = topics[p.slug] || tag;
+  const head = `${p.n} | ${heading}`;
   const title = head.length + brand.length + 3 <= 62 ? `${head} | ${brand}` : head;
-  let meta = `${p.lead}${from ? ` From ${from}.` : ""}${p.demo ? " Free live demo." : ""}`;
+  let meta = p.freeApp ? p.lead : `${p.lead}${from ? ` From ${from}.` : ""}${p.demo ? " Free live demo." : ""}`;
   if (meta.length > 158) meta = meta.slice(0, 155).replace(/\s+\S*$/, "") + "…";
   return { title, meta, from, kw: [p.n, `ready-made ${tagL}`, `buy ${tagL}`, `${tagL} price`, `${tagL} for small business`, `${tagL} Malaysia`, `${tagL} Bangladesh`].join(", "),
-    h1: `${p.n}, a ready-made ${tagL} for your brand`, intro: p.lead };
+    h1: `${p.n} — ${heading}`, intro: p.lead };
 }
 
 // Public settings contain checkout labels and guidance. Recipient details stay on each invoice.

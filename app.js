@@ -292,7 +292,7 @@
     if (keepB > 0) $("#fBudget").selectedIndex = keepB;
   }
   function renderFooter() {
-    $("#fshop").innerHTML = ready().slice(0, 6).map(p => `<a href="/products/${slug(p.n)}" data-buy="${esc(p.n)}">${esc(p.n)}</a>`).join("");
+    $("#fshop").innerHTML = shopItems().map(p => `<a href="/products/${slug(p.n)}">${esc(p.n)}</a>`).join("");
     $("#fsvc").innerHTML = SERVICES.slice(0, 6).map(s => `<a href="${ONLINE ? "/services/" + esc(s.go) : "#services"}">${esc(s.t)}</a>`).join("");
     const g = (EDIT.topics || []).filter(x => !x.draft), box = $("#guides");
     box.hidden = !g.length;

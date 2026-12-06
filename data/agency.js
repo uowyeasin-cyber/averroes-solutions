@@ -74,7 +74,7 @@ const AGENCY_SHOP = [
     lead: "Install and use the offline code editor, compiler and programming courses for free. Live tournaments and certification are optional paid features.",
     plans: [{ t: "Tournaments & Certification", price: "USD 10 / year", d: "Optional annual feature pass", l: ["Access to live programming tournaments", "Access to certification assessments", "The app, editor, compiler and existing courses are free"] }] },
   { n: "Easy Life", tag: "Free app", img: "dev-easy-life", demo: "/easy-life/", freeApp: true, installLabel: "Open & install Easy Life",
-    lead: "An installable planner for notes, reminders and expense tracking. Core features are free.",
+    lead: "Group notes by topic, set reminders and track expenses in one free offline planner.",
     plans: [{ t: "Easy Life Premium", price: "USD 10 / year", d: "Optional annual pass", l: ["CSV expense export", "Export and restore a full backup"] }] },
 ];
 

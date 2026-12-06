@@ -32,11 +32,14 @@ export function productPage(D, S, slug) {
   const def = D.productSeo(p, D.AGENCY.name), o = S.seo["prod:" + slug] || {};
   const it = D.AGENCY_SHOP.find((x) => x.n === p.n || (S.data?.shop?.[x.n]?.name === p.n)) || {};
   const plans = (p.plans || []).map((x) => x.t + " " + (x.price || "custom quote") + (x.d ? ` (${x.d.toLowerCase()})` : "")).join(", ");
-  const faq = p.freeOnly ? [["Is Amalnama free?", "Yes. Open the app for free and install it from your browser. No purchase is required."]] : [
+  const faq = p.freeApp && !p.freeOnly ? [
+    [`Can I use ${p.n} for free?`, `Yes. Open ${p.n} using the install link on this page. The base app is free.`],
+    [`What does the optional pass include?`, (p.plans || []).map(plan => [plan.t,plan.price,...(plan.l || [])].filter(Boolean).join(" · ")).join(". ")]
+  ] : p.freeOnly ? [["Is Amalnama free?", "Yes. Open the app for free and install it from your browser. No purchase is required."]] : [
     [`How much does ${p.n} cost?`, plans ? `Plans: ${plans}. The exact price is confirmed with you before any payment.` : "Ask us for a quote. The price is confirmed with you before any payment."],
     [`Can I try ${p.n} before I buy?`, p.demo ? `Yes. Open the free live demo and click around as long as you like. Nothing to install and no sign-up.` : "Yes. Message us on WhatsApp and we will show you a live walkthrough."],
     ["Will it carry my own brand?", "Yes. We add your logo, colours, content and domain, so your customers only see your business."],
-    ["How do I pay?", "Nothing is charged on the website. After you order we confirm the details within 24 hours and send a secure invoice. You can pay by bank transfer, card, PayPal, bKash and other methods."],
+    ["How do I pay?", "Choose an available payment method at checkout. We confirm the amount and recipient on your invoice before you pay."],
     ["What happens after I order?", "You get an order number and receipt at once. We contact you, set everything up under your brand, and hand it over live. You can track the order any time."],
   ];
   return { kind: "product", slug, path: `/products/${slug}`, product: p, page: it.page || "", related: list.filter((x) => x.slug !== slug && x.status !== "soon").slice(0, 3),
@@ -86,6 +89,7 @@ export function render(D, S, p, base) {
   if (p.kind === "product") {
     const x = p.product, offers = (x.plans || []).filter((pl) => num(pl.price) != null).map((pl) => ({ "@type": "Offer", name: `${x.n} · ${pl.t}`, price: num(pl.price), priceCurrency: cur(pl.price),
       availability: x.status === "soon" ? "https://schema.org/PreOrder" : "https://schema.org/InStock", url, seller: { "@id": base + "/#organization" } }));
+    if (x.freeApp) offers.unshift({ "@type": "Offer", name: "Free app", price: 0, priceCurrency: "USD", url: new URL(x.demo || url, base).href });
     image = imgUrl(S, base, x.img);
     ld.push({ "@context": "https://schema.org", "@type": "Product", name: x.n, description: p.desc, image, url, sku: x.slug, category: x.tag, brand: { "@type": "Brand", name: brand },
       ...(offers.length ? { offers: offers.length > 1 ? { "@type": "AggregateOffer", lowPrice: Math.min(...offers.map((o) => o.price)), highPrice: Math.max(...offers.map((o) => o.price)), priceCurrency: offers[0].priceCurrency, offerCount: offers.length, availability: offers[0].availability, offers } : offers[0] } : {}),

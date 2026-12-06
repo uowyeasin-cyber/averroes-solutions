@@ -9,6 +9,9 @@ export default async function handler(req, res) {
     const title = h.title || "Averroes Solutions · Apps, Websites, AI Agents & Brand Design";
     const desc = h.desc || "Averroes Solutions designs, builds and launches apps, websites, online stores, AI agents and brands for businesses in Malaysia, Bangladesh and worldwide. Fixed quotes.";
     const prods = D.productList(D, S.data || {});
+    const links = (items, section) => items.map(([slug,label]) => `<a href="/${section}/${e(encodeURIComponent(slug))}">${e(label)}</a>`).join("");
+    html = html.replace('<div id="fshop"></div>', () => '<div id="fshop">' + links(prods.map(p=>[p.slug,p.n]),"products") + '</div>')
+      .replace('<div id="fsvc"></div>', () => '<div id="fsvc">' + links(D.SERVICE_PAGES.map(s=>[s.slug,s.nav]),"services") + '</div>');
     const abs = (u) => { if (!u) return ""; const n = S.data?.images?.[u] || u; return /^https?:/.test(n) ? n : n.startsWith("/") ? base + n : /\.[a-z0-9]{3,4}$/i.test(n) ? `${base}/${n}` : `${base}/img/${n}.webp`; };
     const img = abs((prods.find((p) => p.img) || {}).img) || base + "/img/logo-wordmark.webp";
     const org = { "@type": ["Organization", "ProfessionalService"], "@id": base + "/#organization", name: D.AGENCY.name, url: base + "/", logo: base + "/icon-512.png", image: img, description: desc,

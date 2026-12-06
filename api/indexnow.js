@@ -5,8 +5,8 @@ import { guard, siteData, settings, origin, send } from "./_lib.js";
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "POST only." });
   if (!guard(req, res, { write: true })) return;
-  const D = await siteData(), S = (await settings(true)).content, base = origin(req), key = D.SITE.indexNowKey;
-  const urlList = [base + "/", ...D.SERVICE_PAGES.map((s) => `${base}/services/${s.slug}`), ...(S.topics || []).filter((t) => !t.draft).map((t) => `${base}/guides/${t.slug}`)];
+  const S = (await settings(true)).content, D = await siteData(S), base = origin(req), key = D.SITE.indexNowKey;
+  const urlList = [base + "/", ...D.productList(D,S.data).map(p => base + "/products/" + p.slug), ...D.SERVICE_PAGES.map((s) => `${base}/services/${s.slug}`), ...(S.topics || []).filter((t) => !t.draft).map((t) => `${base}/guides/${t.slug}`)];
   try {
     const r = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({ host: new URL(base).host, key, keyLocation: `${base}/${key}.txt`, urlList }) });

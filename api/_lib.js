@@ -202,6 +202,6 @@ export async function settings(fresh = false) {
   return settingsCache.val;
 }
 
-export const origin = (req) => `https://${req.headers["x-forwarded-host"] || req.headers.host}`;
+export const origin = (req) => "https://averroessolutions.vercel.app";
 export const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const slugify = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80);
