@@ -68,6 +68,7 @@ function body(D, S, p, base) {
   const pk = p.pkg && D.PACKAGES[p.pkg];
   const lang = p.lang === "bn" ? "bn" : "en";
   return `<span class="kick">${p.kind === "guide" ? "Guide" : "Service"}</span><h1>${e(p.h1)}</h1><p class="intro">${e(p.intro)}</p>
+${p.kind==="service" && p.bn?.p ? `<section lang="bn"><h2>${e(p.bn.h)}</h2><p>${e(p.bn.p)}</p></section>` : ""}
 ${p.points.length ? `<ul class="pts">${p.points.map((x) => `<li>${e(x)}</li>`).join("")}</ul>` : ""}
 ${(p.sections || []).map((s) => `<h2>${e(s.h)}</h2>${String(s.p).split(/\n{2,}/).map((x) => `<p>${e(x)}</p>`).join("")}`).join("")}
 ${p.work.length ? `<h2>Work we have done</h2><div class="grid">${p.work.map(([t, , l, d]) => `<a class="card" href="${e(abs(l))}" rel="noopener"><b>${e(t)}</b><span>${e(d)}</span></a>`).join("")}</div>` : ""}
@@ -91,13 +92,13 @@ export function render(D, S, p, base) {
       availability: x.status === "soon" ? "https://schema.org/PreOrder" : "https://schema.org/InStock", url, seller: { "@id": base + "/#organization" } }));
     if (x.freeApp) offers.unshift({ "@type": "Offer", name: "Free app", price: 0, priceCurrency: "USD", url: new URL(x.demo || url, base).href });
     image = imgUrl(S, base, x.img);
-    ld.push({ "@context": "https://schema.org", "@type": "Product", name: x.n, description: p.desc, image, url, sku: x.slug, category: x.tag, brand: { "@type": "Brand", name: brand },
+    ld.push({ "@context": "https://schema.org", "@type": "Product", name: x.n, description: p.desc, image, url, "@id":url+"#product", mainEntityOfPage:url, sku: x.slug, category: x.tag, brand: { "@type": "Brand", name: brand },
       ...(offers.length ? { offers: offers.length > 1 ? { "@type": "AggregateOffer", lowPrice: Math.min(...offers.map((o) => o.price)), highPrice: Math.max(...offers.map((o) => o.price)), priceCurrency: offers[0].priceCurrency, offerCount: offers.length, availability: offers[0].availability, offers } : offers[0] } : {}),
       ...(p.page ? { subjectOf: { "@type": "CreativeWork", name: `${x.n} case study`, url: p.page } } : {}) });
     ld.push({ "@context": "https://schema.org", ...org });
   } else {
     ld.push({ "@context": "https://schema.org", "@type": p.kind === "guide" ? "Article" : "Service", name: p.h1, description: p.desc, url,
-      ...(p.kind === "guide" ? { headline: p.h1, dateModified: p.updated || undefined, author: { "@id": base + "/#organization" } } : { serviceType: p.name, areaServed: ["Malaysia", "Bangladesh", "United States", "Worldwide"] }),
+      ...(p.kind === "guide" ? { headline: p.h1, dateModified: p.updated || undefined, author: { "@id": base + "/#organization" } } : { serviceType:p.name,"@id":url+"#service",mainEntityOfPage:url,areaServed: ["Malaysia", "Bangladesh", "United States", "Worldwide"] }),
       provider: org });
   }
   if (p.faq?.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });

@@ -463,7 +463,7 @@
     async orders() {
       const f = VIEWS.orders.f || "order";
       $("#view").innerHTML = `<div class="panel"><header><div><h2>Orders</h2><p class="muted">Every order, custom quote request and "notify me" sign-up. Confirm the amount, issue payment instructions, and mark Paid after checking the funds in your provider account.</p></div>
-        <div class="seg2">${[["order", "Orders"], ["quote", "Quote requests"], ["review", "Client reviews"], ["waitlist", "Notify me"]].map(([k, l]) => `<button class="btn small ${k === f ? "primary" : ""}" data-of="${k}">${l}</button>`).join("")}</div></header><div id="olist"><p class="muted">Loading…</p></div></div>`;
+        <div class="seg2">${[["checkout","Pending payments"],["order", "Orders"], ["quote", "Quote requests"], ["review", "Client reviews"], ["waitlist", "Notify me"]].map(([k, l]) => `<button class="btn small ${k === f ? "primary" : ""}" data-of="${k}">${l}</button>`).join("")}</div></header><div id="olist"><p class="muted">Loading…</p></div></div>`;
       $$("[data-of]").forEach(b => b.addEventListener("click", () => { VIEWS.orders.f = b.dataset.of; VIEWS.orders(); }));
       let list = [], transferCurrencies = {};
       try {
@@ -479,7 +479,7 @@
           ${o.notes ? `<div><span class="muted">Notes</span><p style="white-space:pre-wrap;margin:4px 0 0">${esc(o.notes)}</p></div>` : ""}
           ${f === "review" ? `<div class="row"><button class="btn small primary" type="button" data-rvok="${esc(o.id)}">${icon("plus")}Show on the website</button><span class="muted">Adds it to Client reviews, where you can edit it before you publish.</span></div>` : ""}
           ${o.invoice ? `<p>Invoice: <b>${esc(o.invoice.currency)} ${esc(o.invoice.amount)} · ${esc(o.invoice.method)}</b></p>` : ""}
-          ${f === "order" && ["new", "contacted"].includes(o.status) && !o.reference ? `<form class="panel" data-invoice="${esc(o.id)}">
+          ${["checkout","order"].includes(f) && !o.freePlan && ["new", "contacted"].includes(o.status) && !o.reference ? `<form class="panel" data-invoice="${esc(o.id)}">
             <h3>${o.invoice ? "Edit invoice" : "Issue payment invoice"}</h3>
             <div class="grid2">
             <label class="f">Amount<input class="t" name="amount" type="number" min="0.01" step="0.01" required value="${esc(o.invoice?.amount ?? "")}"></label>
@@ -491,7 +491,7 @@
             <p class="muted" data-account-hint></p><button class="btn small primary">Save invoice</button>
             <p class="muted">The buyer can see the invoice under Track Order using their order number and checkout email.</p>
           </form>` : ""}
-          ${f !== "waitlist" ? `<label class="f" style="max-width:260px">Status<select class="t" data-ost="${esc(o.id)}">${ST.map(([k, l]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}</div></details>`).join("")
+          ${f==="checkout" ? (o.status==="contacted" ? `<button class="btn primary" data-confirm-funds="${esc(o.id)}">Confirm funds and place order</button>` : "") : f !== "waitlist" ? `<label class="f" style="max-width:260px">Status<select class="t" data-ost="${esc(o.id)}">${ST.map(([k, l]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}</div></details>`).join("")
         : `<p class="muted">${DEMO ? "Orders show here on the live site." : f === "order" ? "No orders yet. They appear here as soon as someone checks out." : f === "quote" ? "No quote requests yet. They come from the form at the bottom of the site." : f === "review" ? "No reviews sent yet. Clients can send one with Write a review on the site." : "No sign-ups yet."}</p>`;
       $$("[data-rvok]").forEach(b => b.addEventListener("click", async () => {
         const o = list.find(x => x.id === b.dataset.rvok); if (!o) return;
@@ -519,6 +519,12 @@
           toast("Invoice saved."); VIEWS.orders();
         } catch (err) { toast(err.message, 4000); submit.disabled = false; }
         });
+      });
+      $$("[data-confirm-funds]").forEach(btn=>btn.onclick=async()=>{
+        if(!confirm("Have you verified the amount and currency in the payment provider account?")) return;
+        btn.disabled=true;
+        try {await api("order",{method:"PATCH",body:{id:btn.dataset.confirmFunds,status:"paid",verified:true}});toast("Order placed.");VIEWS.orders();}
+        catch(err){toast(err.message);btn.disabled=false;}
       });
       $$("[data-ost]").forEach(sel => sel.addEventListener("change", async () => { try { await api("order", { method: "PATCH", body: { id: sel.dataset.ost, status: sel.value } }); toast("Order updated."); VIEWS.orders(); } catch (err) { toast(err.message, 4000); } }));
     },

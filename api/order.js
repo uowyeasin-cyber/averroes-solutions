@@ -59,7 +59,7 @@ export default async function handler(req, res) {
       if (query(req).get("a") === "payment-reference") {
         if (limited(req, 12, 10 * 60e3)) return send(res, 429, { error: "Please wait before trying again." });
         const order = await findOrder(b.id, b.email);
-        if (order?.kind !== "order" || order.status !== "contacted") return send(res, 404, { error: "No payable invoice found." });
+        if (!["checkout","order"].includes(order?.kind) || order.status !== "contacted") return send(res, 404, { error: "No payable invoice found." });
         const payment = paymentData(order);
         if (!payment.invoice) return send(res, 409, { error: "The invoice has not been issued yet." });
         const reference = clip(b.reference, 81);
@@ -79,23 +79,28 @@ export default async function handler(req, res) {
         budget: clip(b.budget, 60), service: clip(b.service, 160), role: clip(b.role, 80),
         rating: Math.min(5, Math.max(1, parseInt(b.rating, 10) || 5)),
       };
-      if (kind === "order" && o.product !== "Easy Life") {
+      if (kind === "order") {
         const S = (await settings()).content, D = await siteData(S);
-        const product = D.productList(D, S.data).find((p) => p.n === o.product && p.status !== "soon" && !p.freeOnly);
-        const plan = product?.plans.find((p) => p.t === o.plan);
-        if (!product || (!plan && product.plans.length)) return send(res, 400, { error: "Choose an available product and plan." });
-        o.productId = product.slug;
-        o.price = plan?.price || product.price || "";
-      }
-      if (kind === "order" && o.product === "Easy Life") {
-        if (o.plan !== "Easy Life Premium") return send(res, 400, { error: "Select Easy Life Premium." });
-        o.productId = "easy-life";
-        o.price = "USD 10 / year";
+        const product = D.productList(D,S.data).find(p=>p.n===o.product && p.status!=="soon");
+        const freeApp = product?.freeApp && o.plan==="Free app";
+        const plan = product?.plans.find(p=>p.t===o.plan);
+        if(!product || (!freeApp && !plan && (product.freeApp || product.plans.length || o.plan!=="Standard"))) return send(res,400,{error:"Choose an available plan."});
+        o.productId=product.slug;
+        o.price=freeApp ? "Free" : plan?.price || product.price || "";
+        o.freePlan=freeApp || /^(?:free|(?:USD|BDT|MYR|RM|\$)?\s*0(?:\.00)?)$/i.test(o.price.trim());
+        if(o.freePlan) o.pay="";
+        else {
+          const methods=directory(await savedDestinations());
+          const method=Object.hasOwn(methods,o.pay) && methods[o.pay];
+          if(!D.paymentOptions(S.data).some(v=>v.enabled && v.name===o.pay) || !(method?.number || method?.qr || method?.hosted)) return send(res,400,{error:"Select an available payment method."});
+          o.kind="checkout";
+        }
       }
       if (!o.product || !o.name || !/^\S+@\S+\.\S+$/.test(o.email)) return send(res, 400, { error: "Please add your name and a valid email." });
       if (kind === "order" && o.phone.replace(/\D/g, "").length < 7) return send(res, 400, { error: "Please add a phone or WhatsApp number." });
       const id = ({ order: "AV-", quote: "QT-", waitlist: "WL-", review: "RV-" })[kind] + crypto.randomBytes(3).toString("hex").toUpperCase();
       const at = new Date().toISOString();
+      if(kind==="order" && b.address) o.paymentRecord=paymentData({id},{address:clip(b.address,300)});
       // The long random part keeps the file address unguessable (the store is public).
       await store.put(`orders/${at.replace(/[:.]/g, "-")}-${id}-${crypto.randomBytes(16).toString("hex")}.json`, JSON.stringify({ id, at, status: "new", ...o }), "application/json");
       return send(res, 200, { id });
@@ -124,7 +129,7 @@ export default async function handler(req, res) {
       const updated = new Date().toISOString();
       if (b.invoice) {
         const old = paymentData(o);
-        if (o.kind !== "order" || !["new", "contacted"].includes(o.status) || old.reference) return send(res, 409, { error: "This invoice can no longer be edited." });
+        if (!["checkout","order"].includes(o.kind) || o.freePlan || !["new", "contacted"].includes(o.status) || old.reference) return send(res, 409, { error: "This invoice can no longer be edited." });
         const { amount, currency, method, instructions, link, qr } = b.invoice;
         const site = (await settings(true)).content;
         const catalog = await siteData(site);
@@ -144,9 +149,13 @@ export default async function handler(req, res) {
         if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(amount)) || !(invoice.amount > 0) ||
             !["USD", "MYR", "BDT"].includes(currency) || !methods.includes(method) || !validUrl(invoice.link) || !validUrl(invoice.qr) ||
             !(invoice.transferInstructions || invoice.instructions || invoice.link || invoice.qr)) return send(res, 400, { error: "Enter a valid invoice amount, method and payment instructions or HTTPS link." });
-        const record = paymentData(o, { invoice });
+        const record = paymentData(o, { ...old, invoice });
         await store.put(item.pathname, JSON.stringify({ ...o, status: "contacted", updated, paymentRecord: record }), "application/json", { overwrite: true });
         return send(res, 200, { ok: true });
+      }
+      if(o.kind==="checkout"){
+        if(b.status!=="cancelled" && !(b.status==="paid" && b.verified===true && o.status==="contacted" && paymentData(o).invoice)) return send(res,409,{error:"Verify funds against the invoice before placing this order."});
+        if(b.status==="paid") o.kind="order";
       }
       const paidAt = o.paidAt || (b.status === "paid" ? updated : undefined);
       await store.put(item.pathname, JSON.stringify({ ...o, status: b.status, updated, paidAt }), "application/json", { overwrite: true });

@@ -322,10 +322,28 @@
   // ---------- store: product page -> checkout -> confirmation ----------
   const st = { p: null, plan: 0, step: "product", order: null };
   const SB = $("#store");
+  function checkoutProduct(name){
+    const p=shopItems().find(x=>slug(x.n)===slug(name));
+    if(p?.freeApp) p.plans=[...p.plans,{t:"Free app",price:"Free",l:["Use the base app free"]}];
+    return p;
+  }
+  const freePlan = pl => /^(?:free|(?:USD|BDT|MYR|RM|\$)?\s*0(?:\.00)?)$/i.test(String(pl.price||"").trim());
+  let draft={};
+  function fillCheckout(form){
+    if(!form)return;
+    const key="av-checkout-contact";
+    let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{};}catch{}
+    form.remember.checked=!!Object.keys(saved).length;
+    const fields=["name","email","phone","address","business","country","domain"];
+    for(const k of fields) if(k in draft || k in saved)form.elements[k].value=draft[k]??saved[k];
+    form.oninput=()=>{
+      draft=Object.fromEntries(fields.map(k=>[k,form.elements[k].value]));
+      try{if(form.remember.checked)localStorage.setItem(key,JSON.stringify(draft));else localStorage.removeItem(key);}catch{}
+    };
+  }
   function openStore(name, planIdx) {
     if (slug(name) === "storefront-pro") name = "E-commerce Studio"; // old name, kept for old links
-    const p = shopItems().find(x => slug(x.n) === slug(name)); if (!p) return;
-    if (p.freeOnly) { location.assign(p.demo); return; }
+    const p = checkoutProduct(name); if(!p)return;
     st.p = p; st.step = p.status === "soon" ? "notify" : "product";
     st.plan = planIdx != null && p.plans[planIdx] ? +planIdx : Math.max(0, (p.plans || []).findIndex(x => x.pop));
     pause(true);
@@ -376,16 +394,17 @@
     } else if (st.step === "checkout") {
       body = `<div class="st-grid co">
         <form class="st-main st-form" id="coF" novalidate>
-          <h2 id="stTitle">${esc(t("coH"))}</h2><p class="st-lead">${esc(t("coP"))}</p>
+          <h2 id="stTitle">${esc(t("coH"))}</h2><p class="st-lead">${freePlan(pl) ? "Confirm your contact details." : "Choose a payment method. Your order is placed once payment is verified."}</p>
           <div class="two"><label>${esc(t("coName"))} *<input name="name" required autocomplete="name"></label><label>${esc(t("coEmail"))} *<input name="email" type="email" required autocomplete="email"></label></div>
           <div class="two"><label>${esc(t("coPhone"))} *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="+60 …"></label><label>${esc(t("coBiz"))}<input name="business" autocomplete="organization"></label></div>
           <div class="two"><label>${esc(t("coCountry"))}<select name="country">${["Malaysia", "Bangladesh", "United States", "United Kingdom", "Other"].map(c => `<option>${c}</option>`).join("")}</select></label><label>${esc(t("coDomain"))}<input name="domain" placeholder="yourbusiness.com"></label></div>
           <label>${esc(t("coNotes"))}<textarea name="notes" rows="3" placeholder="${esc(t("coNotesPh"))}"></textarea></label>
-          <payment-picker></payment-picker>
-          ${paymentContact()}
+          <label>Billing address (optional)<textarea name="address" autocomplete="street-address" maxlength="300" rows="2"></textarea></label>
+          <label class="st-agree"><input type="checkbox" name="remember"><span>Remember my details on this device</span></label>
+          ${freePlan(pl) ? "<p>Free plan · No payment required</p>" : "<payment-picker checkout></payment-picker>" + paymentContact()}
           <label class="st-agree"><input type="checkbox" name="agree" required><span>${esc(t("coAgree"))}</span></label>
           <input name="website" class="hp" tabindex="-1" autocomplete="off">
-          <div class="st-acts"><button class="btn" type="button" data-go="product">${esc(t("coBack"))}</button><button class="btn solid" type="submit">${esc(t("coPlace"))}${ic("arr", "i arr")}</button></div>
+          <div class="st-acts"><button class="btn" type="button" data-go="product">${esc(t("coBack"))}</button><button class="btn solid" type="submit">${freePlan(pl) ? "Place free order" : "Request payment invoice"}${ic("arr", "i arr")}</button></div>
           <p class="st-note" id="stNote" aria-live="polite"></p>
         </form>
         <aside class="st-side"><div class="st-box st-sum"><b class="st-bh">${esc(t("coSum"))}</b>
@@ -395,13 +414,14 @@
           <p class="st-safe">${ic("lock")}${esc(t("coAfter"))}</p></div>${talk(p)}</aside></div>`;
     } else {
       const o = st.order || {};
-      body = `<div class="st-done"><span class="st-ok">${ic("check")}</span><h2 id="stTitle">${esc(t("doneH"))}</h2>
-        <p class="st-lead">${esc(t("doneP").replace("{id}", o.id || ""))}</p>
+      body = `<div class="st-done"><span class="st-ok">${ic("check")}</span><h2 id="stTitle">Free order placed</h2>
+        <p class="st-lead">Your confirmation number is ${esc(o.id)}.</p>
         ${receipt(o)}
         <div class="st-acts wrap">${rcActs(o)}<button class="btn" type="button" data-close-store>${esc(t("doneBack"))}</button></div>
-        <ol class="st-how"><li><b>${esc(t("done1"))}</b><span>${esc(t("done1p"))}</span></li><li><b>${esc(t("done2"))}</b><span>${esc(t("done2p"))}</span></li><li><b>${esc(t("done3"))}</b><span>${esc(t("done3p"))}</span></li></ol></div>`;
+        <ol hidden class="st-how"><li><b>${esc(t("done1"))}</b><span>${esc(t("done1p"))}</span></li><li><b>${esc(t("done2"))}</b><span>${esc(t("done2p"))}</span></li><li><b>${esc(t("done3"))}</b><span>${esc(t("done3p"))}</span></li></ol></div>`;
     }
     SB.querySelector(".st-panel").innerHTML = head + `<div class="st-body">${body}</div>`;
+    fillCheckout(SB.querySelector("#coF"));
     SB.querySelector(".st-body").scrollTop = 0;
   }
 
@@ -430,7 +450,7 @@
   function receipt(o) {
     const invoice = o.invoice, state = o.status || "new";
     const isPaid = state === "paid" || state === "done";
-    const title = invoice ? "Invoice" : "Order confirmation";
+    const title = invoice ? "Invoice" : o.kind==="checkout" ? "Payment request" : "Order confirmation";
     const total = invoice ? new Intl.NumberFormat("en", { style: "currency", currency: invoice.currency, currencyDisplay: "code" }).format(invoice.amount) : o.price || t("shopAsk");
     const date = value => value ? when(value) : "";
     const lines = (...values) => values.filter(Boolean).map(value => `<div>${esc(value)}</div>`).join("");
@@ -443,7 +463,7 @@
         ${o.paidAt ? `<span>Paid <b>${esc(date(o.paidAt))}</b></span>` : ""}</div>
       <div class="rc-parties">
         <section><h3>Issued by · Developer</h3><b>${esc(AGENCY.name)}</b>${lines(AGENCY.base?.en, SITE.email, SITE.whatsapp ? "+" + waNum() : "")}</section>
-        <section><h3>Bill to · Customer</h3><b>${esc(o.name)}</b>${lines(o.business, o.email, o.phone, o.country, o.domain)}</section>
+        <section><h3>Bill to · Customer</h3><b>${esc(o.name)}</b>${lines(o.business, o.email, o.phone, o.address, o.country, o.domain)}</section>
       </div>
       <table class="rc-table"><thead><tr><th>Product / plan</th><th>Qty</th><th>Amount</th></tr></thead>
         <tbody><tr><td><b>${esc(o.product)}</b><small>${esc(o.plan)}${o.product ? `${o.plan ? " · " : ""}Product ID: ${esc(o.productId || slug(o.product))}` : ""}</small></td><td>1</td><td>${esc(total)}</td></tr></tbody>
@@ -496,7 +516,7 @@
             <button class="btn solid" type="submit" ${tk.busy ? "disabled" : ""}>${ic("search")}${esc(tk.busy ? "Checking…" : t("trackBtn"))}</button>
             ${tk.err ? `<p class="st-note err">${esc(tk.err)}</p>` : ""}</form>
           ${r ? `<div class="trk-res">
-            ${r.status === "cancelled" ? "" : `<ol class="tl">${steps.map((s, i) => `<li class="${i <= at ? "on" : ""}">${esc(STATUS[s])}</li>`).join("")}</ol>`}
+            ${r.status === "cancelled" || r.kind==="checkout" ? "" : `<ol class="tl">${steps.map((s, i) => `<li class="${i <= at ? "on" : ""}">${esc(STATUS[s])}</li>`).join("")}</ol>`}
             <p class="trk-msg"><b>${esc(r.statusLabel)}.</b> ${esc(r.statusText || "")}</p>
             ${receipt(r)}${paymentActions(r)}<div class="st-acts wrap">${rcActs(r)}</div></div>` : ""}
         </div>
@@ -532,12 +552,13 @@
     }
     const pl = plan(), btn = form.querySelector('[type="submit"]'); btn.disabled = true; note.textContent = t("coSending"); note.className = "st-note";
     const body = { kind, product: st.p.n, plan: kind === "order" ? pl.t : "", price: kind === "order" ? pl.price || "" : "", ...f };
-    delete body.agree;
+    delete body.agree; delete body.remember;
+    if(kind==="order" && !freePlan(pl) && !f.pay){note.textContent="Select a payment method to continue.";btn.disabled=false;return;}
     try {
       const id = await post(body);
       if (kind === "order") {
         st.order = { id, at: new Date().toISOString(), status: "new", product: st.p.n, plan: pl.t, price: pl.price || "", pay: f.pay, name: f.name, email: f.email, phone: f.phone, business: f.business, country: f.country, domain: f.domain };
-        history_.save(st.order); st.step = "done"; drawStore();
+        history_.save(st.order); if(!freePlan(pl)){openTrack(id);return;} st.step = "done"; drawStore();
       }
       else { note.textContent = t("soonDone"); form.reset(); btn.disabled = false; }
     } catch (e) { note.textContent = e.message || t("coFail"); note.className = "st-note err"; btn.disabled = false; }
@@ -735,6 +756,6 @@
     if (Object.hasOwn(fonts, layout.font)) document.body.style.fontFamily = fonts[layout.font];
     if (EDIT.brand?.accent) document.documentElement.style.setProperty("--accent", EDIT.brand.accent);
     if (EDIT.brand?.mode && EDIT.brand.mode !== "auto" && !savedTheme) document.documentElement.dataset.theme = EDIT.brand.mode;
-    renderAll(); if (!SB.hidden && st.p && st.step !== "review") { const k = slug(st.p.n); st.p = shopItems().find(x => slug(x.n) === k) || st.p; if (st.step === "product" || (st.step === "checkout" && !SB.querySelector("#coF")?.matches(":focus-within"))) drawStore(); }
+    renderAll(); if (!SB.hidden && st.p && st.step !== "review") { const k = slug(st.p.n); st.p = checkoutProduct(k) || st.p; if (st.step === "product" || (st.step === "checkout" && !SB.querySelector("#coF")?.matches(":focus-within"))) drawStore(); }
   }).catch(() => {});
 })();

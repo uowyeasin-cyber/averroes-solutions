@@ -8,11 +8,13 @@ class PaymentPicker extends HTMLElement {
     this.append(panel,input); panel.append(summary,body);
     let loaded = false;
     function select(parent,title,values,onChange) {
-      const label = el("label",title), menu = el("select");
-      menu.append(new Option("Select an option",""));
-      values.forEach(v=>menu.append(new Option(v,v)));
-      label.append(menu); parent.append(label);
-      menu.onchange=()=>onChange(menu.value);
+      const field=el("fieldset"), legend=el("legend",title), grid=el("div");
+      grid.className="pay-choices";field.append(legend,grid);parent.append(field);
+      for(const value of values){
+        const button=el("button",value);button.type="button";button.setAttribute("aria-pressed","false");
+        button.onclick=()=>{for(const sibling of grid.children)sibling.setAttribute("aria-pressed",String(sibling===button));onChange(value);};
+        grid.append(button);
+      }
     }
     async function load() {
       if (!panel.open || loaded) return;
@@ -20,7 +22,8 @@ class PaymentPicker extends HTMLElement {
       try {
         const response = await fetch("/api/order?a=payment-options",{cache:"no-store"});
         if (!response.ok) throw Error();
-        const {options} = await response.json();
+        const data = await response.json();
+        const options=data.options.filter(o=>o.number || o.qr || o.hosted);
         body.replaceChildren();
         const methods = el("div");
         select(body,"Payment method",[...new Set(options.map(o=>o.group))],group=>{
@@ -40,6 +43,7 @@ class PaymentPicker extends HTMLElement {
               return;
             }
             input.value=name;
+            if(input.closest("form")){info.append(el("p","Selected: "+name+". Check your invoice for the amount and recipient."));return;}
             const result=el("div");
             function detail(mode) {
               result.replaceChildren(); if(!mode)return;
@@ -67,6 +71,7 @@ class PaymentPicker extends HTMLElement {
       }
     }
     panel.ontoggle=load;
+    if(this.hasAttribute("checkout"))panel.open=true;
     const reveal=()=>{if(this.id==="payment" && location.hash==="#payment") panel.open=true;};
     if(this.id==="payment") {addEventListener("hashchange",reveal);reveal();}
   }

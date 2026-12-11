@@ -28,7 +28,7 @@ export async function findOrder(id, email) {
 // The fields a customer may see on their receipt.
 export function publicView(o) {
   const [label, text] = STATUS_TEXT[o.status] || STATUS_TEXT.new;
-  return { id: o.id, kind: o.kind, at: o.at, updated: o.updated || null, status: o.status || "new", statusLabel: label, statusText: text,
+  return { id: o.id, kind: o.kind, at: o.at, updated: o.updated || null, status: o.status || "new", statusLabel: o.kind==="checkout" && o.status!=="cancelled" ? "Payment pending" : label, statusText: o.kind==="checkout" && o.status!=="cancelled" ? (o.status==="new" ? "Your payment request is saved. Wait for your invoice before sending money." : "Use the invoice below and submit your transfer reference. Your order is placed once the funds are verified.") : text,
     product: o.product, productId: o.productId, paidAt: o.paidAt, plan: o.plan, price: o.price, pay: o.pay, name: o.name, email: o.email, phone: o.phone, business: o.business,
     country: o.country, domain: o.domain, service: o.service, budget: o.budget };
 }
