@@ -430,10 +430,17 @@ footer .logo .wm{height:52px}
 @keyframes sheen{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
 .plans.swap .plan{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 80ms)}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.co-optional summary{cursor:pointer;font-weight:600;padding-block:10px}.co-optional[open] label{margin-top:12px}
 .ptabs{position:relative}
 .ptabs button{position:relative;z-index:1;transition:color .25s}
-.ptabs .pill-bg{position:absolute;z-index:0;top:5px;bottom:5px;border-radius:999px;background:var(--panel);box-shadow:var(--sh-1);transition:left .45s var(--ease),width .45s var(--ease)}
-.ptabs button[aria-selected="true"]{background:none;box-shadow:none}
+
+.ptabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+@media(max-width:640px){
+  section{padding-block:38px}
+  .trusted{padding-block:12px 0}
+  .ptabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:16px;margin-bottom:18px}
+  .ptabs button{height:auto;min-height:44px;padding:6px;border-radius:12px;line-height:1.25}
+}
 .steps{position:relative}
 .steps::before{content:"";position:absolute;left:26px;right:26px;top:44px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--ease) .2s;z-index:0;border-radius:2px}
 .steps.in::before{transform:scaleX(1)}
@@ -664,7 +671,7 @@ footer .logo .wm{height:52px}
         <p class="lead" data-i="heroLead"></p>
         <div class="ctas">
           <a class="btn solid" href="#shop"><span data-i="heroCta">Shop products</span><svg class="i arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn" href="#quote" data-i="heroCta2">Get a custom quote</a><a class="btn" href="#payment">Payment</a>
+          <a class="btn" href="#quote" data-i="heroCta2">Get a custom quote</a>
         </div>
         <div class="proof" id="stats"></div>
       </div>
@@ -800,7 +807,7 @@ footer .logo .wm{height:52px}
       </form>
     </div>
   </section>
-<section class="wrap" aria-label="Payment options"><payment-picker id="payment"></payment-picker><div id="paymentContacts"></div></section>
+
 </main>
 
 <footer>

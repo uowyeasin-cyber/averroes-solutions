@@ -55,7 +55,7 @@ function body(D, S, p, base) {
     const x = p.product, soon = x.status === "soon", buy = `/#buy/${x.slug}`;
     return `<section class="ph"><div class="ph-t"><span class="kick">${e(x.tag)}${soon ? " · Coming soon" : x.freeApp ? " · Ready to install" : " · Ready-made"}</span><h1>${e(p.h1)}</h1><p class="intro">${e(p.intro)}</p>
       ${p.from && !soon ? `<p class="from"><small>From</small> <b>${e(p.from)}</b></p>` : ""}
-      <div class="acts">${x.freeOnly ? "" : `<a class="btn solid" href="${buy}">${soon ? "Get notified" : x.freeApp ? (x.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : "Buy now"}</a>`}${x.demo ? `<a class="btn" href="${e(x.demo)}" target="_blank" rel="noopener">${e(x.installLabel || "Free live demo")} ↗</a>` : ""}</div>
+      <div class="acts">${x.freeOnly ? "" : `<a class="btn solid" href="${buy}">${soon ? "Get notified" : x.freeApp ? (x.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : "Buy now"}</a>`}${x.demo ? `<a class="btn" href="${e(x.demo)}" target="_blank" rel="noopener">${e(x.installLabel || "Live demo")} ↗</a>` : ""}</div>
       <p class="safe">${x.freeOnly ? "Use it in your browser or install it using your browser menu." : "Try it free. If you choose a paid plan, we confirm it with you before invoicing."}</p></div>
       <div class="ph-i"><img src="${e(imgUrl(S, base, x.img))}" alt="${e(x.n)}: ${e(x.tag)}" width="1600" height="1000" fetchpriority="high"></div></section>
     ${x.feats?.length ? `<h2>What you get</h2><div class="feats">${x.feats.map((f) => `<div><b>${e(f[0])}</b>${f[1] ? `<span>${e(f[1])}</span>` : ""}</div>`).join("")}</div>` : ""}

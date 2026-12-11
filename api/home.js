@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const abs = (u) => { if (!u) return ""; const n = S.data?.images?.[u] || u; return /^https?:/.test(n) ? n : n.startsWith("/") ? base + n : /\.[a-z0-9]{3,4}$/i.test(n) ? `${base}/${n}` : `${base}/img/${n}.webp`; };
     const img = abs((prods.find((p) => p.img) || {}).img) || base + "/img/logo-wordmark.webp";
     const org = { "@type": ["Organization", "ProfessionalService"], "@id": base + "/#organization", name: D.AGENCY.name, url: base + "/", logo: base + "/icon-512.png", image: img, description: desc,
-      email: D.SITE.email, telephone: D.SITE.phone, areaServed: D.SITE.areas, founder: { "@type": "Person", name: D.SITE.name, url: D.AGENCY.portfolio },
+      email: D.SITE.email, telephone: D.SITE.phone, areaServed: D.SITE.areas, founder: { "@type": "Person", "@id": D.AGENCY.portfolio.replace(/\/$/, "") + "/#person", name: D.SITE.name, url: D.AGENCY.portfolio },
       sameAs: [D.AGENCY.portfolio, D.SITE.linkedin, D.SITE.github, D.SITE.facebook, D.SITE.instagram, D.SITE.youtube].filter(Boolean),
       hasOfferCatalog: { "@type": "OfferCatalog", name: "Services", itemListElement: D.SERVICE_PAGES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.nav, url: `${base}/services/${s.slug}` } })) } };
     const list = { "@type": "ItemList", name: "Ready-made digital products", itemListElement: prods.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/products/${p.slug}`, name: p.n })) };

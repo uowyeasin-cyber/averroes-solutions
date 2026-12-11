@@ -81,9 +81,9 @@
         <div class="sl-track">${SL.map((p, i) => { const fp = fromPrice(p);
           return `<article class="sl-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} ${esc(t("slOf"))} ${n}: ${esc(p.n)}">
             <button class="sl-im" type="button" data-buy="${esc(p.n)}" tabindex="-1" aria-label="${esc(p.n)}"><span class="pic"><img src="${img(p.img)}" alt="${esc(p.n)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span><span class="badge"><i></i>${esc(p.freeApp ? "Ready to install" : t("slReady"))}</span></button>
-            <div class="sl-info"><div><span class="tg">${esc(p.tag)}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p></div>
-              <div class="sl-pr">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div></div>
-            <div class="sl-acts">${p.freeOnly ? "" : `<button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}${ic("arr", "i arr")}</button>`}${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(p.installLabel || "Free live demo")}</a>` : ""}</div>
+            <div class="sl-info"><div><span class="tg">${esc(p.tag)}</span><h3><a href="/products/${encodeURIComponent(p.slug || slug(p.n))}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p></div>
+              <div class="sl-pr">${p.freeApp && p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div></div>
+            <div class="sl-acts">${p.freeOnly ? "" : `<button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}${ic("arr", "i arr")}</button>`}${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(p.installLabel || t("liveDemo"))}</a>` : ""}</div>
           </article>`; }).join("")}</div>
         ${n > 1 ? `<button class="sl-arrow prev" type="button" data-sl="-1" aria-label="${esc(t("slPrev"))}">${ic("left")}</button><button class="sl-arrow next" type="button" data-sl="1" aria-label="${esc(t("slNext"))}">${ic("right")}</button>` : ""}
       </div>
@@ -128,10 +128,10 @@
   const card = p => { const soon = p.status === "soon", fp = fromPrice(p);
     return `<article class="card reveal ${soon ? "soon" : ""}">
       <button class="im" type="button" data-buy="${esc(p.n)}" aria-label="${esc(p.n)}"><img src="${img(p.img)}" alt="${esc(p.n)}" loading="lazy"></button>
-      <div class="bd"><span class="tg">${esc(p.tag)}${soon ? ` <span class="sn">${esc(t("soonTag"))}</span>` : ""}</span><h3><a href="/products/${slug(p.n)}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p>
+      <div class="bd"><span class="tg">${esc(p.tag)}${soon ? ` <span class="sn">${esc(t("soonTag"))}</span>` : ""}</span><h3><a href="/products/${encodeURIComponent(p.slug || slug(p.n))}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p>
         ${soon || !p.feats.length ? "" : `<ul>${p.feats.map(f => `<li>${ic("check")}<span>${esc(f[0])}${f[1] ? `<span class="muted"> · ${esc(f[1])}</span>` : ""}</span></li>`).join("")}</ul>`}
-        <div class="ft">${soon ? "" : `<div class="price">${p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
-          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || "Free live demo")}</a>` : ""}${p.freeApp && p.slug !== "easy-life" ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}</button>`}</div></div>
+        <div class="ft">${soon ? "" : `<div class="price">${p.freeApp && p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
+          <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || t("liveDemo"))}</a>` : ""}${p.freeApp && p.slug !== "easy-life" ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}</button>`}</div></div>
       </div></article>`; };
   function renderShop() {
     const items = shopItems(), now = items.filter(x => x.status !== "soon"), soon = items.filter(x => x.status === "soon");
@@ -250,8 +250,7 @@
   let tab = "dev";
   function renderPricing() {
     if (!PACKAGES[tab]) tab = Object.keys(PACKAGES)[0];
-    $("#tabs").innerHTML = `<span class="pill-bg" aria-hidden="true"></span>` + Object.keys(PACKAGES).map(k => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${esc(PACKAGE_TABS[k])}</button>`).join("");
-    requestAnimationFrame(movePill);
+    $("#tabs").innerHTML = Object.keys(PACKAGES).map(k => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${esc(PACKAGE_TABS[k])}</button>`).join("");
     $("#pk").innerHTML = PACKAGES[tab].map(p => {
       const m = String(p.price || "").match(/^From\s+(.*)$/i);
       return `<article class="plan ${p.pop ? "pop" : ""}" style="--i:${PACKAGES[tab].indexOf(p)}"><span class="tag">${esc(p.pop ? t("popular") : p.d)}</span><h3>${esc(p.t)}</h3><p>${esc(p.f)}</p>
@@ -260,11 +259,6 @@
         <a class="btn ${p.pop ? "solid" : ""}" href="#quote" data-pick="${esc(PACKAGE_TABS[tab] + " · " + p.t)}">${esc(p.price === "Free" ? "Request free prototype" : t("choose"))}${ic("arr", "i arr")}</a></article>`;
     }).join("");
   }
-  function movePill() {
-    const b = $('#tabs [aria-selected="true"]'), pill = $("#tabs .pill-bg"); if (!b || !pill) return;
-    pill.style.left = b.offsetLeft + "px"; pill.style.width = b.offsetWidth + "px";
-  }
-  addEventListener("resize", movePill);
   // Prices count up from zero when they appear.
   function countUp(el) {
     const node = el.lastChild; if (!node || node.nodeType !== 3 || REDUCED) return; const m = node.textContent.match(/^(.*?)([\d,]+)(.*)$/); if (!m) return;
@@ -292,7 +286,7 @@
     if (keepB > 0) $("#fBudget").selectedIndex = keepB;
   }
   function renderFooter() {
-    $("#fshop").innerHTML = shopItems().map(p => `<a href="/products/${slug(p.n)}">${esc(p.n)}</a>`).join("");
+    $("#fshop").innerHTML = shopItems().map(p => `<a href="/products/${encodeURIComponent(p.slug || slug(p.n))}">${esc(p.n)}</a>`).join("");
     $("#fsvc").innerHTML = SERVICES.slice(0, 6).map(s => `<a href="${ONLINE ? "/services/" + esc(s.go) : "#services"}">${esc(s.t)}</a>`).join("");
     const g = (EDIT.topics || []).filter(x => !x.draft), box = $("#guides");
     box.hidden = !g.length;
@@ -373,7 +367,7 @@
       body = `<div class="st-grid">
         <div class="st-main">
           <div class="st-shot"><img src="${img(p.img)}" alt="${esc(p.n)}"></div>
-          <span class="sp-tag">${esc(p.tag)}</span><h2 id="stTitle">${esc(p.n)}</h2><p class="st-lead">${esc(p.lead)}</p><a class="st-more" href="/products/${slug(p.n)}">${esc(t("stMore"))}${ic("arr", "i arr")}</a>
+          <span class="sp-tag">${esc(p.tag)}</span><h2 id="stTitle">${esc(p.n)}</h2><p class="st-lead">${esc(p.lead)}</p><a class="st-more" href="/products/${encodeURIComponent(p.slug || slug(p.n))}">${esc(t("stMore"))}${ic("arr", "i arr")}</a>
           ${feats.length ? `<h4>${esc(t("stWhat"))}</h4><ul class="st-feats">${feats.map(f => `<li>${ic("check")}<span><b>${esc(f[0])}</b>${f[1] ? " " + esc(f[1]) : ""}</span></li>`).join("")}</ul>` : ""}
           ${p.status === "soon" || p.freeApp ? "" : `<h4>${esc(t("stHow"))}</h4><ol class="st-how"><li><b>${esc(t("stHow1"))}</b><span>${esc(t("stHow1p"))}</span></li><li><b>${esc(t("stHow2"))}</b><span>${esc(t("stHow2p"))}</span></li><li><b>${esc(t("stHow3"))}</b><span>${esc(t("stHow3p"))}</span></li></ol>`}
         </div>
@@ -387,7 +381,7 @@
             <div class="st-plans" role="radiogroup" aria-label="${esc(t("stChoose"))}">${(p.plans || []).map((x, i) => `<button type="button" role="radio" aria-checked="${i === st.plan}" data-plan="${i}" class="st-plan">
               <span class="st-pt"><b>${esc(x.t)}</b>${x.pop ? `<em>${esc(t("popular"))}</em>` : ""}<strong>${esc(x.price || t("shopAsk"))}</strong></span>
               ${x.d ? `<small>${esc(x.d)}</small>` : ""}<ul>${(x.l || []).map(l => `<li>${ic("check")}${esc(l)}</li>`).join("")}</ul></button>`).join("")}</div>
-            <button class="btn solid wide" type="button" data-go="checkout">${esc(p.freeApp ? "Request annual feature pass" : t("stContinue"))}${ic("arr", "i arr")}</button>
+            <button class="btn solid wide" type="button" data-go="checkout">${esc(freePlan(pl) ? "Continue with free plan" : p.freeApp ? "Request annual feature pass" : t("stContinue"))}${ic("arr", "i arr")}</button>
             <p class="st-safe">${ic("lock")}${esc(t("stSafe"))}</p></div>`}
           ${talk(p)}</aside></div>
         ${p.status === "soon" ? "" : `<div class="st-mbar"><span><small>${esc(t("from"))}</small><b>${esc(fromPrice(p) || t("shopAsk"))}</b></span><button class="btn solid" type="button" data-jump>${esc(t("st_product"))}${ic("arr", "i arr")}</button></div>`}`;
@@ -396,10 +390,11 @@
         <form class="st-main st-form" id="coF" novalidate>
           <h2 id="stTitle">${esc(t("coH"))}</h2><p class="st-lead">${freePlan(pl) ? "Confirm your contact details." : "Choose a payment method. Your order is placed once payment is verified."}</p>
           <div class="two"><label>${esc(t("coName"))} *<input name="name" required autocomplete="name"></label><label>${esc(t("coEmail"))} *<input name="email" type="email" required autocomplete="email"></label></div>
-          <div class="two"><label>${esc(t("coPhone"))} *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="+60 …"></label><label>${esc(t("coBiz"))}<input name="business" autocomplete="organization"></label></div>
+          <div class="two"><label>${esc(t("coPhone"))} *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="+60 …"></label></div>
+          <details class="co-optional"><summary>Additional details (optional)</summary><label>${esc(t("coBiz"))}<input name="business" autocomplete="organization"></label>
           <div class="two"><label>${esc(t("coCountry"))}<select name="country">${["Malaysia", "Bangladesh", "United States", "United Kingdom", "Other"].map(c => `<option>${c}</option>`).join("")}</select></label><label>${esc(t("coDomain"))}<input name="domain" placeholder="yourbusiness.com"></label></div>
           <label>${esc(t("coNotes"))}<textarea name="notes" rows="3" placeholder="${esc(t("coNotesPh"))}"></textarea></label>
-          <label>Billing address (optional)<textarea name="address" autocomplete="street-address" maxlength="300" rows="2"></textarea></label>
+          <label>Billing address (optional)<textarea name="address" autocomplete="street-address" maxlength="300" rows="2"></textarea></label></details>
           <label class="st-agree"><input type="checkbox" name="remember"><span>Remember my details on this device</span></label>
           ${freePlan(pl) ? "<p>Free plan · No payment required</p>" : "<payment-picker checkout></payment-picker>" + paymentContact()}
           <label class="st-agree"><input type="checkbox" name="agree" required><span>${esc(t("coAgree"))}</span></label>
@@ -696,8 +691,6 @@
   const waNum = () => String(SITE.whatsapp || "").replace(/\D/g, "");
   const waLink = msg => `https://wa.me/${waNum()}${msg ? "?text=" + encodeURIComponent(msg) : ""}`;
   function setContact() {
-    const contacts = document.getElementById("paymentContacts");
-    if (contacts) contacts.innerHTML = paymentContact() + '<a class="btn" href="#track">Open my invoice</a>';
     $("#wa").textContent = SITE.phone || "+" + waNum(); $("#mail").textContent = SITE.email || "";
     $("#waLine").href = waLink(`Hi ${AGENCY.name}, I'd like to talk about a project.`);
     $("#mailLine").href = SITE.email ? "mailto:" + SITE.email : "#"; $("#mailLine").hidden = !SITE.email;
