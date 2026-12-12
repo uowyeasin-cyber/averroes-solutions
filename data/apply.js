@@ -97,3 +97,13 @@ function paymentOptions(data) {
     return [{ name, note: typeof entry.note === "string" ? entry.note.trim().slice(0, 240) : "", enabled: entry.enabled === true }];
   });
 }
+
+// Resolve the same service catalogue for the detail page, checkout and order API.
+function serviceOffer(D, slug) {
+  const page = D.SERVICE_PAGES.find(s => s.slug === slug);
+  const card = D.SERVICES.find(s => s.go === slug);
+  if (!page || !Array.isArray(D.PACKAGES[page.pkg])) return null;
+  if (!card && !["graphic-design","ecommerce-website"].includes(slug)) return null;
+  return { serviceSlug:slug, slug:"service-"+slug, n:card?.t || page.nav,
+    plans:D.PACKAGES[page.pkg], img:"logo-wordmark" };
+}

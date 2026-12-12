@@ -66,13 +66,18 @@ function body(D, S, p, base) {
     + faqHtml(p) + (p.related.length ? `<h2>More ready-made products</h2><div class="grid">${p.related.map((r) => `<a class="card" href="/products/${r.slug}"><img src="${e(imgUrl(S, base, r.img))}" alt="${e(r.n)}" loading="lazy" width="1600" height="1000"><b>${e(r.n)}</b><span>${e(r.tag)}${D.productSeo(r, brand).from ? " · from " + e(D.productSeo(r, brand).from) : ""}</span></a>`).join("")}</div>` : "")
       + (x.freeOnly ? "" : cta(soon ? "Want to know when it launches?" : x.freeApp ? (x.slug === "easy-life" ? "Want exports and backups?" : "Want to join tournaments or get certified?") : `Ready to launch ${x.n}?`, soon ? "Join the list and we will tell you first." : x.freeApp ? "Request the annual feature pass and we will confirm availability before invoicing." : "Order today and go live in days, under your own brand.", buy, soon ? "Get notified" : x.freeApp ? (x.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : "Buy now"));
   }
-  const pk = p.pkg && D.PACKAGES[p.pkg];
+  const pk = p.kind === "service" && D.serviceOffer(D,p.slug)?.plans;
   const lang = p.lang === "bn" ? "bn" : "en";
   return `<span class="kick">${p.kind === "guide" ? "Guide" : "Service"}</span><h1>${e(p.h1)}</h1><p class="intro">${e(p.intro)}</p>
 ${p.points.length ? `<ul class="pts">${p.points.map((x) => `<li>${e(x)}</li>`).join("")}</ul>` : ""}
 ${(p.sections || []).map((s) => `<h2>${e(s.h)}</h2>${String(s.p).split(/\n{2,}/).map((x) => `<p>${e(x)}</p>`).join("")}`).join("")}
 ${p.work.length ? `<h2>Work we have done</h2><div class="grid">${p.work.map(([t, , l, d]) => `<a class="card" href="${e(abs(l))}" rel="noopener"><b>${e(t)}</b><span>${e(d)}</span></a>`).join("")}</div>` : ""}
-${pk ? `<h2>Packages</h2><div class="grid">${pk.map((x) => `<div class="card"><b>${e(x.t)}</b><span class="price">${e(x.price || "Custom quote")}</span><span>${e(x.f)}</span></div>`).join("")}</div>` : ""}
+${pk?.length ? `<h2 id="packages">Packages</h2><p>Choose a plan. We confirm the final price on your invoice before you pay.</p>
+<div class="plans">${pk.map((x,i) => `<article class="plan service-plan${x.pop?" pop":""}">
+<b>${e(x.t)}</b><span class="price">${e(x.price || "Custom quote")}</span><span>${e(x.f)}</span>
+${x.l?.length ? `<ul>${x.l.map(line=>`<li>${e(line)}</li>`).join("")}</ul>` : ""}
+<a class="btn solid" aria-label="Choose ${e(x.t)}" href="/#service/${p.slug}/${i}/${encodeURIComponent(x.t)}">${/^free$/i.test(x.price)?"Request free plan":x.price?"Continue to checkout":"Request a quote"} →</a>
+</article>`).join("")}</div>` : ""}
 ${faqHtml(p, lang)}${cta(p.cta || (lang === "bn" ? "আপনার প্রজেক্ট নিয়ে কথা বলি?" : "Want this for your business?"), lang === "bn" ? "২৪ ঘণ্টার মধ্যে নির্দিষ্ট কোটেশন পাবেন।" : "Send a short brief and get a fixed quote within 24 hours.", "/#quote", lang === "bn" ? "প্রজেক্ট শুরু করুন" : "Get a quote")}`;
 }
 const faqHtml = (p, lang) => p.faq?.length ? `<h2>${lang === "bn" ? "প্রশ্ন ও উত্তর" : "Questions"}</h2>${p.faq.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join("")}` : "";
@@ -170,6 +175,10 @@ details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointe
 .cta h2{margin:0;color:#fff}.cta p{color:#D6DFF5;margin:0}.cta .btn{background:#fff;color:#0A1A44;width:max-content}
 footer{border-top:1px solid var(--line);padding:36px 0;font-size:14px;color:var(--mute)}footer h4{margin:18px 0 6px;color:var(--ink);font-size:14px}footer .links{display:flex;flex-wrap:wrap;gap:6px 18px}footer a{color:var(--ink-2);text-decoration:none}
 @media (max-width:860px){.ph{grid-template-columns:1fr}.ph-i{order:-1}.steps{grid-template-columns:1fr}header nav a:not(.btn){display:none}}
+#packages{scroll-margin-top:90px}
+.service-plan{display:flex;flex-direction:column;gap:12px;min-width:0}
+.service-plan .btn{margin-top:auto;text-align:center;min-height:46px}
+.service-plan .price{font-size:clamp(22px,2.5vw,28px)}
 .language-options{display:flex;flex-wrap:wrap;gap:4px 8px}
 .language-options details{margin:0;padding:0;border:none;background:none;max-width:100%}
 .language-options summary{display:inline-flex;align-items:center;gap:7px;font-size:14px;min-height:40px;padding:0 12px;border-radius:22px;border:1px solid var(--line);cursor:pointer}

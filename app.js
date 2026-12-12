@@ -342,6 +342,25 @@
       try{if(form.remember.checked)localStorage.setItem(key,JSON.stringify(draft));else localStorage.removeItem(key);}catch{}
     };
   }
+  let catalogueReady = false;
+  function openServicePlan() {
+    const route = location.hash.match(/^#service\/([a-z0-9-]+)\/(\d+)\/(.+)$/);
+    if (!route) return false;
+    if (!catalogueReady) return true;
+    const [, key, index, title] = route;
+    const offer = serviceOffer({SERVICE_PAGES,SERVICES,PACKAGES},key);
+    const choice = offer?.plans[Number(index)];
+    if (!choice || encodeURIComponent(choice.t)!==title) {
+      location.replace("/services/"+key+"#packages");
+      return true;
+    }
+    st.p=offer; st.plan=Number(index); st.step="checkout"; st.order=null;
+    pause(true);
+    drawStore(); SB.hidden=false; document.documentElement.classList.add("noscroll");
+    requestAnimationFrame(()=>SB.classList.add("on"));
+    SB.querySelector(".st-x").focus();
+    return true;
+  }
   function openStore(name, planIdx) {
     if (slug(name) === "storefront-pro") name = "E-commerce Studio"; // old name, kept for old links
     const p = checkoutProduct(name); if(!p)return;
@@ -356,7 +375,7 @@
   function closeStore(fromPop) {
     SB.classList.remove("on"); document.documentElement.classList.remove("noscroll");
     setTimeout(() => { SB.hidden = true; }, 300); pause(false);
-    if (!fromPop && /^#(buy\/|track)/.test(location.hash)) history.pushState(null, "", location.pathname + location.search);
+    if (!fromPop && /^#(service\/|buy\/|track)/.test(location.hash)) history.pushState(null, "", location.pathname + location.search);
   }
   const plan = () => (st.p.plans || [])[st.plan] || { t: "Standard", price: st.p.price || "" };
   const talk = p => `<div class="st-talk"><b>${esc(t("stTalkH"))}</b><p>${esc(t("stTalkP"))}</p>
@@ -395,7 +414,9 @@
     } else if (st.step === "checkout") {
       body = `<div class="st-grid co">
         <form class="st-main st-form" id="coF" novalidate>
-          <h2 id="stTitle">${esc(t("coH"))}</h2><p class="st-lead">${freePlan(pl) ? "Confirm your contact details." : "Choose a payment method. Your order is placed once payment is verified."}</p>
+          <h2 id="stTitle">${esc(t("coH"))}</h2>
+          ${p.serviceSlug ? `<div class="st-box"><b>${esc(p.n)}</b><p>${esc(pl.t)} · ${esc(pl.price || "Custom quote")}</p><a href="/services/${p.serviceSlug}#packages">Change plan</a></div>` : ""}
+          <p class="st-lead">${freePlan(pl) ? "Confirm your contact details." : p.serviceSlug ? "Choose a payment method to request an invoice. Wait for the confirmed amount before paying. Your order is placed after payment verification." : "Choose a payment method. Your order is placed once payment is verified."}</p>
           <div class="two"><label>${esc(t("coName"))} *<input name="name" required autocomplete="name"></label><label>${esc(t("coEmail"))} *<input name="email" type="email" required autocomplete="email"></label></div>
           <div class="two"><label>${esc(t("coPhone"))} *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="+60 …"></label></div>
           <details class="co-optional"><summary>Additional details (optional)</summary><label>${esc(t("coBiz"))}<input name="business" autocomplete="organization"></label>
@@ -404,16 +425,16 @@
           <label>Billing address (optional)<textarea name="address" autocomplete="street-address" maxlength="300" rows="2"></textarea></label></details>
           <label class="st-agree"><input type="checkbox" name="remember"><span>Remember my details on this device</span></label>
           ${freePlan(pl) ? "<p>Free plan · No payment required</p>" : "<payment-picker checkout></payment-picker>" + paymentContact()}
-          <label class="st-agree"><input type="checkbox" name="agree" required><span>${esc(t("coAgree"))}</span></label>
+          <label class="st-agree"><input type="checkbox" name="agree" required><span>${p.serviceSlug ? (freePlan(pl) ? "I confirm my details and request this free service." : "I request an invoice for this plan. I will review the final amount before paying.") : esc(t("coAgree"))}</span></label>
           <input name="website" class="hp" tabindex="-1" autocomplete="off">
-          <div class="st-acts"><button class="btn" type="button" data-go="product">${esc(t("coBack"))}</button><button class="btn solid" type="submit">${freePlan(pl) ? "Place free order" : "Request payment invoice"}${ic("arr", "i arr")}</button></div>
+          <div class="st-acts">${p.serviceSlug ? `<a class="btn" href="/services/${p.serviceSlug}#packages">Back to plans</a>` : `<button class="btn" type="button" data-go="product">${esc(t("coBack"))}</button>`}<button class="btn solid" type="submit">${freePlan(pl) ? "Place free order" : "Request payment invoice"}${ic("arr", "i arr")}</button></div>
           <p class="st-note" id="stNote" aria-live="polite"></p>
         </form>
         <aside class="st-side"><div class="st-box st-sum"><b class="st-bh">${esc(t("coSum"))}</b>
           <div class="st-item"><img src="${img(p.img)}" alt=""><span><b>${esc(p.n)}</b><small>${esc(pl.t)}${pl.d ? " · " + esc(pl.d) : ""}</small></span></div>
           <ul>${(pl.l || []).slice(0, 5).map(l => `<li>${ic("check")}${esc(l)}</li>`).join("")}</ul>
           <div class="st-total"><span>${esc(t("coTotal"))}</span><b>${esc(pl.price || t("shopAsk"))}</b></div>
-          <p class="st-safe">${ic("lock")}${esc(t("coAfter"))}</p></div>${talk(p)}</aside></div>`;
+          <p class="st-safe">${ic("lock")}${freePlan(pl) ? "No payment required." : esc(t("coAfter"))}</p></div>${talk(p)}</aside></div>`;
     } else {
       const o = st.order || {};
       body = `<div class="st-done"><span class="st-ok">${ic("check")}</span><h2 id="stTitle">Free order placed</h2>
@@ -554,6 +575,7 @@
     }
     const pl = plan(), btn = form.querySelector('[type="submit"]'); btn.disabled = true; note.textContent = t("coSending"); note.className = "st-note";
     const body = { kind, product: st.p.n, plan: kind === "order" ? pl.t : "", price: kind === "order" ? pl.price || "" : "", ...f };
+    if(st.p.serviceSlug){ body.serviceSlug=st.p.serviceSlug; body.planIndex=st.plan; }
     delete body.agree; delete body.remember;
     if(kind==="order" && !freePlan(pl) && !f.pay){note.textContent="Select a payment method to continue.";btn.disabled=false;return;}
     try {
@@ -587,7 +609,7 @@
     }
     if (e.target.id === "trkF") { const f = new FormData(e.target); tk.id = String(f.get("id") || "").trim().toUpperCase(); tk.email = String(f.get("email") || "").trim(); return lookup(); } sendOrder(e.target, e.target.id === "notifyF" ? "waitlist" : "order"); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !SB.hidden) closeStore(); });
-  addEventListener("popstate", () => { const m = location.hash.match(/^#buy\/(.+)$/), k = location.hash.match(/^#track(?:\/(.+))?$/); if (m) openStore(m[1]); else if (k) openTrack(k[1]); else if (!SB.hidden) closeStore(true); });
+  addEventListener("popstate", () => { if (openServicePlan()) return; const m = location.hash.match(/^#buy\/(.+)$/), k = location.hash.match(/^#track(?:\/(.+))?$/); if (m) openStore(m[1]); else if (k) openTrack(k[1]); else if (!SB.hidden) closeStore(true); });
 
   // ---------- AI chat assistant ----------
   function chat() {
@@ -730,7 +752,7 @@
   renderBand(); renderAll(); onScroll();
   { const m0 = location.hash.match(/^#buy\/(.+)$/), k0 = location.hash.match(/^#track(?:\/(.+))?$/); if (m0) openStore(m0[1]); else if (k0) openTrack(k0[1]); }
   chat();
-  if (ONLINE) fetch("/api/site").then(r => r.ok ? r.json() : null).then(j => {
+  const siteReady = ONLINE && fetch("/api/site").then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !j.content) return;
     EDIT = { ...EDIT, ...j.content };
     if (Array.isArray(EDIT.hide)) HIDE = EDIT.hide;
@@ -758,4 +780,5 @@
     if (EDIT.brand?.mode && EDIT.brand.mode !== "auto" && !savedTheme) document.documentElement.dataset.theme = EDIT.brand.mode;
     renderAll(); if (!SB.hidden && st.p && st.step !== "review") { const k = slug(st.p.n); st.p = checkoutProduct(k) || st.p; if (st.step === "product" || (st.step === "checkout" && !SB.querySelector("#coF")?.matches(":focus-within"))) drawStore(); }
   }).catch(() => {});
+  Promise.resolve(siteReady).then(()=>{catalogueReady=true;openServicePlan();});
 })();

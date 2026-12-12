@@ -81,9 +81,17 @@ export default async function handler(req, res) {
       };
       if (kind === "order") {
         const S = (await settings()).content, D = await siteData(S);
-        const product = D.productList(D,S.data).find(p=>p.n===o.product && p.status!=="soon");
+        const service = b.serviceSlug ? D.serviceOffer(D,b.serviceSlug) : null;
+        if (b.serviceSlug) {
+          const choice = Number.isInteger(b.planIndex) && service?.plans[b.planIndex];
+          if (!choice || choice.t !== o.plan || (choice.price || "") !== o.price || service.n !== o.product)
+            return send(res,400,{error:"This service plan changed. Please reopen the service and choose a current plan."});
+          o.service = service.serviceSlug;
+          o.planIndex = b.planIndex;
+        }
+        const product = service || D.productList(D,S.data).find(p=>p.n===o.product && p.status!=="soon");
         const freeApp = product?.freeApp && o.plan==="Free app";
-        const plan = product?.plans.find(p=>p.t===o.plan);
+        const plan = service ? service.plans[o.planIndex] : product?.plans.find(p=>p.t===o.plan);
         if(!product || (!freeApp && !plan && (product.freeApp || product.plans.length || o.plan!=="Standard"))) return send(res,400,{error:"Choose an available plan."});
         o.productId=product.slug;
         o.price=freeApp ? "Free" : plan?.price || product.price || "";
