@@ -71,7 +71,17 @@
   "redirects": [
     {
       "source": "/easy-life",
-      "destination": "https://github.com/uowyeasin-cyber/super-note/releases/latest/download/easy-life-beta.apk",
+      "destination": "/products/easy-life",
+      "permanent": false
+    },
+    {
+      "source": "/easy-life/",
+      "destination": "/products/easy-life",
+      "permanent": false
+    },
+    {
+      "source": "/easy-life/index",
+      "destination": "/products/easy-life",
       "permanent": false
     }
   ]
