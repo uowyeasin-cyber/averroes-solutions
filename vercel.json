@@ -71,17 +71,17 @@
   "redirects": [
     {
       "source": "/easy-life",
-      "destination": "/products/easy-life",
+      "destination": "https://yeasinarafatbd.vercel.app/easy-life/",
       "permanent": false
     },
     {
       "source": "/easy-life/",
-      "destination": "/products/easy-life",
+      "destination": "https://yeasinarafatbd.vercel.app/easy-life/",
       "permanent": false
     },
     {
       "source": "/easy-life/index",
-      "destination": "/products/easy-life",
+      "destination": "https://yeasinarafatbd.vercel.app/easy-life/",
       "permanent": false
     }
   ]
