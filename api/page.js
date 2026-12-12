@@ -1,3 +1,4 @@
+import { serviceTranslations } from "./_translations.js";
 // Server-rendered pages that search engines can read without running JavaScript:
 //   /products/<slug>  one page per product for sale (with the owner's shop and SEO edits)
 //   /services/<slug>  one page per service (from SERVICE_PAGES, with the owner's SEO edits)
@@ -68,7 +69,6 @@ function body(D, S, p, base) {
   const pk = p.pkg && D.PACKAGES[p.pkg];
   const lang = p.lang === "bn" ? "bn" : "en";
   return `<span class="kick">${p.kind === "guide" ? "Guide" : "Service"}</span><h1>${e(p.h1)}</h1><p class="intro">${e(p.intro)}</p>
-${p.kind==="service" && p.bn?.p ? `<section lang="bn"><h2>${e(p.bn.h)}</h2><p>${e(p.bn.p)}</p></section>` : ""}
 ${p.points.length ? `<ul class="pts">${p.points.map((x) => `<li>${e(x)}</li>`).join("")}</ul>` : ""}
 ${(p.sections || []).map((s) => `<h2>${e(s.h)}</h2>${String(s.p).split(/\n{2,}/).map((x) => `<p>${e(x)}</p>`).join("")}`).join("")}
 ${p.work.length ? `<h2>Work we have done</h2><div class="grid">${p.work.map(([t, , l, d]) => `<a class="card" href="${e(abs(l))}" rel="noopener"><b>${e(t)}</b><span>${e(d)}</span></a>`).join("")}</div>` : ""}
@@ -77,6 +77,19 @@ ${faqHtml(p, lang)}${cta(p.cta || (lang === "bn" ? "আপনার প্রজ
 }
 const faqHtml = (p, lang) => p.faq?.length ? `<h2>${lang === "bn" ? "প্রশ্ন ও উত্তর" : "Questions"}</h2>${p.faq.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join("")}` : "";
 const cta = (h, t, href, b) => `<div class="cta"><h2>${e(h)}</h2><p>${e(t)}</p><a class="btn solid" href="${href}">${e(b)}</a></div>`;
+
+function serviceLanguages(p) {
+  if (p.kind !== "service" || !p.bn?.p) return "";
+  const names = {bn:"বাংলা",ms:"Melayu",id:"Indonesia",ar:"العربية",hi:"हिन्दी",ur:"اردو",zh:"中文",es:"Español"};
+  const translations = serviceTranslations[p.slug] || {};
+  return `<aside class="translations" aria-label="Service languages"><h4>Languages</h4>
+  <div class="language-options">${Object.entries(names).map(([code,label])=>{
+    const text = code==="bn" ? [p.bn.h,p.bn.p] : translations[code];
+    if (!text) return "";
+    const questions = code==="bn" ? (p.bn.faq || []).map(([q,a])=>`<p><strong>${e(q)}</strong><br>${e(a)}</p>`).join("") : "";
+    return `<details name="translation" lang="${code}" dir="${code==="ar"||code==="ur"?"rtl":"ltr"}"><summary>${label}</summary><div><h3>${e(text[0])}</h3><p>${e(text[1])}</p>${questions}</div></details>`;
+  }).join("")}</div></aside>`;
+}
 
 export function render(D, S, p, base) {
   const brand = D.AGENCY.name, url = base + p.path, portfolio = D.AGENCY.portfolio;
@@ -104,7 +117,7 @@ export function render(D, S, p, base) {
   if (p.faq?.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   const lang = p.lang === "bn" ? "bn" : "en";
   const products = D.productList(D, S.data || {}).map((x) => `<a href="/products/${x.slug}">${e(x.n)}</a>`).join("");
-  const services = D.SERVICE_PAGES.map((s) => `<a href="/services/${s.slug}">${e(s.nav)}</a>`).join("");
+  const services = [...D.SERVICES,...D.SERVICE_PAGES.filter(page=>!D.SERVICES.some(s=>s.go===page.slug))].map(s=>`<a href="/services/${e(s.go||s.slug)}">${e(s.t||s.nav)}</a>`).join("");
   const guides = (S.topics || []).filter((t) => !t.draft).slice(0, 12).map((t) => `<a href="/guides/${t.slug}">${e(t.h1 || t.title)}</a>`).join("");
   return `<!doctype html><html lang="${lang}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${e(p.title)}</title><meta name="description" content="${e(p.desc)}">${p.kw ? `<meta name="keywords" content="${e(p.kw)}">` : ""}
@@ -157,6 +170,17 @@ details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointe
 .cta h2{margin:0;color:#fff}.cta p{color:#D6DFF5;margin:0}.cta .btn{background:#fff;color:#0A1A44;width:max-content}
 footer{border-top:1px solid var(--line);padding:36px 0;font-size:14px;color:var(--mute)}footer h4{margin:18px 0 6px;color:var(--ink);font-size:14px}footer .links{display:flex;flex-wrap:wrap;gap:6px 18px}footer a{color:var(--ink-2);text-decoration:none}
 @media (max-width:860px){.ph{grid-template-columns:1fr}.ph-i{order:-1}.steps{grid-template-columns:1fr}header nav a:not(.btn){display:none}}
+.language-options{display:flex;flex-wrap:wrap;gap:4px 8px}
+.language-options details{margin:0;padding:0;border:none;background:none;max-width:100%}
+.language-options summary{display:inline-flex;align-items:center;gap:7px;font-size:14px;min-height:40px;padding:0 12px;border-radius:22px;border:1px solid var(--line);cursor:pointer}
+.language-options summary::-webkit-details-marker{display:none}
+.language-options summary::after{content:"+";position:static;font-size:15px}
+.language-options details[open]{flex:1 0 100%}
+.language-options details[open] summary::after{content:"−"}
+.language-options details[open] summary{background:var(--ink);color:var(--bg,#071129)}
+.language-options details div{max-width:68ch;padding:16px 4px}
+.language-options h3{margin:0;color:var(--ink);font-size:20px}
+.language-options p{font-size:16px;line-height:1.75;margin:8px 0}
 </style></head><body>
 <header><div class="w"><a class="logo" href="/" aria-label="${e(brand)}, home"><img src="/img/logo-wordmark.webp" alt="${e(brand)}" width="462" height="151"></a><nav><a href="/#shop">Shop</a><a href="/#services">Custom builds</a><a href="/#pricing">Pricing</a><a href="/#track">Track order</a><a class="btn solid" href="/#quote">Get a quote</a></nav></div></header>
 <main class="w">
@@ -167,6 +191,7 @@ ${body(D, S, p, base)}
 <h4>Ready-made products</h4><div class="links">${products}</div>
 <h4>Custom builds</h4><div class="links">${services}</div>${guides ? `<h4>Guides</h4><div class="links">${guides}</div>` : ""}
 <h4>About</h4><div class="links"><a href="${e(portfolio)}/">About the founder</a><a href="${e(portfolio)}/projects/">All projects</a><a href="/#track">Track order</a><a href="/#quote">Get a quote</a></div>
+${serviceLanguages(p)}
 <p>© ${new Date().getFullYear()} ${e(brand)}</p></div></footer>
 </body></html>`;
 }
