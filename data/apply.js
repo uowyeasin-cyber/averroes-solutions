@@ -58,7 +58,7 @@ function productSeo(p, brand) {
   const topics = {
     "amalnama": "Free Islamic app for prayer times, Quran and hadith",
     "averroes-code": "Free offline code editor and compiler",
-    "easy-life": "Offline planner for notes, reminders and expenses",
+    "easy-life": "Bangla and English voice notes for Android",
     "ecommerce-studio": "Online storefront and store management",
     "portfolio-studio": "Portfolio website for freelancers and designers",
     "ai-front-desk": "AI chatbot for customer questions and bookings"
@@ -66,7 +66,7 @@ function productSeo(p, brand) {
   const heading = topics[p.slug] || tag;
   const head = `${p.n} | ${heading}`;
   const title = head.length + brand.length + 3 <= 62 ? `${head} | ${brand}` : head;
-  let meta = p.freeApp ? p.lead : `${p.lead}${from ? ` From ${from}.` : ""}${p.demo ? " Free live demo." : ""}`;
+  let meta = p.freeApp ? p.lead : `${p.lead}${from ? ` From ${from}.` : ""}${p.demo ? " Try the live demo." : ""}`;
   if (meta.length > 158) meta = meta.slice(0, 155).replace(/\s+\S*$/, "") + "…";
   return { title, meta, from, kw: [p.n, `ready-made ${tagL}`, `buy ${tagL}`, `${tagL} price`, `${tagL} for small business`, `${tagL} Malaysia`, `${tagL} Bangladesh`].join(", "),
     h1: `${p.n} — ${heading}`, intro: p.lead };
