@@ -73,21 +73,28 @@
   // Hero slider: only finished products, one after another. Unfinished ones never appear here.
   let sl = 0, SL = [];
   const DUR = 6000;
+  function previewPrice(p) {
+    if (p.demo) {
+      const label = p.freeApp ? "App" : t("liveDemo");
+      return `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${esc(label)}</small><b>Free</b></a>`;
+    }
+    return `<small>Consultation</small><b>Free</b>`;
+  }
   function renderSlider() {
     SL = ready(); const box = $("#slider"); box.hidden = !SL.length; if (!SL.length) return;
     sl = Math.min(sl, SL.length - 1);
     const n = SL.length;
     box.innerHTML = `<div class="sl-view">
-        <div class="sl-track">${SL.map((p, i) => { const fp = fromPrice(p);
+        <div class="sl-track">${SL.map((p, i) => {
           return `<article class="sl-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} ${esc(t("slOf"))} ${n}: ${esc(p.n)}">
             <button class="sl-im" type="button" data-buy="${esc(p.n)}" tabindex="-1" aria-label="${esc(p.n)}"><span class="pic"><img src="${img(p.img)}" alt="${esc(p.n)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span><span class="badge"><i></i>${esc(p.freeApp ? "Ready to install" : t("slReady"))}</span></button>
             <div class="sl-info"><div><span class="tg">${esc(p.tag)}</span><h3><a href="/products/${encodeURIComponent(p.slug || slug(p.n))}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p></div>
-              <div class="sl-pr">${p.freeApp && p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div></div>
+              <div class="sl-pr">${previewPrice(p)}</div></div>
             <div class="sl-acts">${p.freeOnly ? "" : `<button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}${ic("arr", "i arr")}</button>`}${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${ic("eye")}${esc(p.installLabel || t("liveDemo"))}</a>` : ""}</div>
           </article>`; }).join("")}</div>
         ${n > 1 ? `<button class="sl-arrow prev" type="button" data-sl="-1" aria-label="${esc(t("slPrev"))}">${ic("left")}</button><button class="sl-arrow next" type="button" data-sl="1" aria-label="${esc(t("slNext"))}">${ic("right")}</button>` : ""}
       </div>
-      ${n > 1 ? `<div class="sl-tabs" role="tablist" aria-label="${esc(t("slReady"))}" style="--dur:${DUR}ms">${SL.map((p, i) => `<button type="button" role="tab" data-slt="${i}" aria-label="${esc(p.n)}"><img src="${img(p.img)}" alt="" loading="lazy"><span><b>${esc(p.n)}</b><small>${esc(p.demo ? "Free demo" : fromPrice(p) ? t("from") + " " + fromPrice(p) : p.tag)}</small></span></button>`).join("")}</div>` : ""}`;
+      ${n > 1 ? `<div class="sl-tabs" role="tablist" aria-label="${esc(t("slReady"))}" style="--dur:${DUR}ms">${SL.map((p, i) => `<button type="button" role="tab" data-slt="${i}" aria-label="${esc(p.n)}"><img src="${img(p.img)}" alt="" loading="lazy"><span><b>${esc(p.n)}</b><small>${esc(p.freeApp ? "Free app" : p.demo ? "Free demo" : "Free consultation")}</small></span></button>`).join("")}</div>` : ""}`;
     goSlide(sl, true);
   }
   function goSlide(i, instant) {
@@ -125,12 +132,12 @@
 
   // ---------- shop ----------
   let cat = "all";
-  const card = p => { const soon = p.status === "soon", fp = fromPrice(p);
+  const card = p => { const soon = p.status === "soon";
     return `<article class="card reveal ${soon ? "soon" : ""}">
       <button class="im" type="button" data-buy="${esc(p.n)}" aria-label="${esc(p.n)}"><img src="${img(p.img)}" alt="${esc(p.n)}" loading="lazy"></button>
       <div class="bd"><span class="tg">${esc(p.tag)}${soon ? ` <span class="sn">${esc(t("soonTag"))}</span>` : ""}</span><h3><a href="/products/${encodeURIComponent(p.slug || slug(p.n))}">${esc(p.n)}</a></h3><p>${esc(p.lead)}</p>
         ${soon || !p.feats.length ? "" : `<ul>${p.feats.map(f => `<li>${ic("check")}<span>${esc(f[0])}${f[1] ? `<span class="muted"> · ${esc(f[1])}</span>` : ""}</span></li>`).join("")}</ul>`}
-        <div class="ft">${soon ? "" : `<div class="price">${p.freeApp && p.demo ? `<a class="free-price" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b></a>` : `<small>${esc(fp ? t("from") : t("shopPrice"))}</small><b>${esc(fp || t("shopAsk"))}</b>`}</div>`}
+        <div class="ft">${soon ? "" : `<div class="price">${previewPrice(p)}</div>`}
           <div class="acts">${p.demo ? `<a class="btn sm" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.installLabel || t("liveDemo"))}</a>` : ""}${p.freeApp && p.slug !== "easy-life" ? "" : `<button class="btn solid sm" type="button" data-buy="${esc(p.n)}">${esc(soon ? t("soonBtn") : p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}</button>`}</div></div>
       </div></article>`; };
   function renderShop() {
@@ -144,7 +151,7 @@
     $("#soonWrap").hidden = !soon.length;
     $("#soonGrid").innerHTML = soon.map(card).join("");
   }
-  // Spotlight: the first ready product, shown big with its plans.
+  // Spotlight: the first ready product, with a link to the plan selector.
   function renderSpotlight() {
     const p = ready()[0], box = $("#spotlight"); box.hidden = !p || !(p.plans || []).length; if (box.hidden) return;
     const feats = (p.featsAll || p.feats || []).slice(0, 4);
@@ -152,7 +159,7 @@
         <span class="eyebrow">${esc(t("spotEyebrow"))} · ${esc(p.tag)}</span>
         <h2>${esc(p.n)}</h2><p class="lead">${esc(p.lead)}</p>
         ${feats.length ? `<ul>${feats.map(f => `<li>${ic("check")}<span><b>${esc(f[0])}</b>${f[1] ? " " + esc(f[1]) : ""}</span></li>`).join("")}</ul>` : ""}
-        <div class="plans3" aria-label="${esc(t("spotPlans"))}">${p.demo ? `<a class="spot-free" href="${esc(p.demo)}" target="_blank" rel="noopener"><small>${p.freeApp ? "Open app" : "Live demo"}</small><b>Free</b><small>Try before buying</small></a>` : ""}${p.plans.slice(0, 3).map((x, i) => `<button type="button" class="${x.pop ? "pop" : ""}" data-buy="${esc(p.n)}" data-pl="${i}"><small>${esc(x.t)}${x.pop ? " · " + esc(t("popular")) : ""}</small><b>${esc(x.price || t("shopAsk"))}</b><small>${esc(x.d || "")}</small></button>`).join("")}</div>
+        <div class="spot-preview">${previewPrice(p)}</div>
         <div class="ctas"><button class="btn solid" type="button" data-buy="${esc(p.n)}">${esc(p.freeApp ? (p.slug === "easy-life" ? "Easy Life Premium" : "Tournament & certification pass") : t("shopBuy"))}${ic("arr", "i arr")}</button>${p.demo ? `<a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(t("spotTry"))}${ic("out", "i arr")}</a>` : ""}</div>
       </div>
       <button class="shot" type="button" data-buy="${esc(p.n)}" aria-label="${esc(p.n)}" style="all:unset;cursor:pointer;display:block;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.8);background:#111"><img src="${img(p.img)}" alt="${esc(p.n)}" loading="lazy" style="display:block;width:100%;aspect-ratio:16/10;object-fit:cover"></button>`;
