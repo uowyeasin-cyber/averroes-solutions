@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const stages=["new","researching","qualified","outreach_eligible","contacted","replied","interested","meeting","proposal","won","lost","not_interested"];
 let leads=[], editing=null;
 async function api(method="GET",body=null,query=""){
- const r=await fetch("/api/crm-leads"+query,{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
+ const r=await fetch("/api/crm/leads"+query,{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
  const j=await r.json().catch(()=>({}));
  if(r.status===401){location.href="/admin/";throw Error("Please sign in to the admin panel first.");}
  if(!r.ok)throw Error(j.error||"Request failed");
