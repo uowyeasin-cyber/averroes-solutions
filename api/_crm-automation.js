@@ -48,65 +48,78 @@ async function discover(input) {
  if(!category||!country||!city) throw Object.assign(new Error("Category, country and city are required for discovery."),{status:400});
  const tag=categories[category.toLowerCase()];
  if(!tag) throw Object.assign(new Error("This category is not mapped to a supported OpenStreetMap business category yet. Job was not run; add a verified source/category mapping first."),{status:422});
+
+ // Keep requests small and bounded: public OSM infrastructure is shared and has no uptime guarantee.
+ const timeoutFetch=async(url,options={},ms=3500)=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+  try{return await fetch(url,{...options,signal:controller.signal});}
+  finally{clearTimeout(timer);}
+ };
  const geoQ=encodeURIComponent(city+", "+country);
- const geo=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+geoQ,{headers:{"User-Agent":"AverroesSolutionsCRM/1.0 (averroessoft@gmail.com)","Accept-Language":"en"}});
- if(!geo.ok) throw Object.assign(new Error("The public geocoding service is temporarily unavailable."),{status:502});
- const places=await geo.json(); if(!places.length) throw Object.assign(new Error("City could not be located. Check the city and country names."),{status:404});
+ let geo;
+ try{
+  geo=await timeoutFetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+geoQ,{headers:{"User-Agent":"AverroesSolutionsCRM/1.0 (averroessoft@gmail.com)","Accept-Language":"en"}},3500);
+ }catch(e){
+  throw Object.assign(new Error(e.name==="AbortError"?"OpenStreetMap geocoding timed out. Wait briefly and retry.":"OpenStreetMap geocoding is temporarily unavailable."),{status:503});
+ }
+ if(!geo.ok) throw Object.assign(new Error("OpenStreetMap geocoding returned HTTP "+geo.status+". Wait briefly and retry."),{status:503});
+ let places;
+ try{places=await geo.json();}catch{throw Object.assign(new Error("OpenStreetMap geocoding returned an invalid response."),{status:502});}
+ if(!Array.isArray(places)||!places.length) throw Object.assign(new Error("City could not be located. Check the city and country names."),{status:404});
  const lat=Number(places[0].lat),lon=Number(places[0].lon),[key,val]=tag;
- const q='[out:json][timeout:25];(node(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];way(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];relation(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];);out center tags '+Math.min(target*4,400)+';';
- // Prefer a regional Asia extract for Malaysia, then use global public instances.
- // Public instances can return HTML error pages or be overloaded; each response is validated below.
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Object.assign(new Error("OpenStreetMap returned invalid city coordinates."),{status:502});
+
+ // A smaller radius and result cap reduce overload and make the free shared service more responsive.
+ const radius=8000,limit=Math.min(target*2,100);
+ const q='[out:json][timeout:8];(node(around:'+radius+','+lat+','+lon+')["'+key+'"="'+val+'"];way(around:'+radius+','+lat+','+lon+')["'+key+'"="'+val+'"];relation(around:'+radius+','+lat+','+lon+')["'+key+'"="'+val+'"];);out center tags '+limit+';';
  const isAsia=/^(malaysia|singapore|thailand|indonesia|brunei|vietnam|philippines|cambodia|laos|myanmar|east timor)$/i.test(country);
- const regional=isAsia?["https://ovp.dresel.systems/api-as/interpreter"]:[];
  const endpoints=[
-  ...regional,
-  "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+  ...(isAsia?["https://ovp.dresel.systems/api-as/interpreter"]:[]),
   "https://overpass-api.de/api/interpreter",
   "https://overpass.private.coffee/api/interpreter"
  ];
- let result=null,lastFailure="";
+ let result=null;
+ const attempts=[];
  for(const endpoint of endpoints){
   try{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2200);
-   let ov;
-   try{
-    ov=await fetch(endpoint,{method:"POST",signal:controller.signal,headers:{
-     "Content-Type":"application/x-www-form-urlencoded",
-     "User-Agent":"AverroesSolutionsCRM/1.0 (averroessoft@gmail.com)",
-     "Accept":"application/json"
-    },body:"data="+encodeURIComponent(q)});
-   }finally{clearTimeout(timer);}
-   if(!ov.ok){
-    lastFailure=endpoint.replace("https://","")+" returned HTTP "+ov.status;
-    if(ov.status===429||ov.status>=500||ov.status===408)continue;
-    throw Object.assign(new Error("OpenStreetMap query rejected (HTTP "+ov.status+")."),{status:502});
-   }
+   const ov=await timeoutFetch(endpoint,{method:"POST",headers:{
+    "Content-Type":"application/x-www-form-urlencoded",
+    "User-Agent":"AverroesSolutionsCRM/1.0 (averroessoft@gmail.com)",
+    "Accept":"application/json"
+   },body:"data="+encodeURIComponent(q)},3500);
    const contentType=(ov.headers.get("content-type")||"").toLowerCase();
    const raw=await ov.text();
+   if(!ov.ok){
+    attempts.push(endpoint.replace("https://","")+": HTTP "+ov.status);
+    if(ov.status===429||ov.status>=500||ov.status===408)continue;
+    continue;
+   }
    if(!contentType.includes("json")||/^\s*</.test(raw)){
-    lastFailure=endpoint.replace("https://","")+" returned non-JSON data ("+(contentType||"unknown content type")+")";
+    attempts.push(endpoint.replace("https://","")+": non-JSON response ("+(contentType||"unknown content type")+")");
     continue;
    }
    let payload;
    try{payload=JSON.parse(raw);}catch{
-    lastFailure=endpoint.replace("https://","")+" returned malformed JSON";
+    attempts.push(endpoint.replace("https://","")+": malformed JSON");
     continue;
    }
    if(!payload||!Array.isArray(payload.elements)){
-    lastFailure=endpoint.replace("https://","")+" returned an unexpected JSON response";
+    attempts.push(endpoint.replace("https://","")+": unexpected JSON structure");
     continue;
    }
    result=payload;break;
   }catch(e){
-   lastFailure=e.name==="AbortError"?"Request timed out at "+endpoint.replace("https://",""):String(e.message||"Connection failed");
+   attempts.push(endpoint.replace("https://","")+": "+(e.name==="AbortError"?"timeout":String(e.message||"connection error").slice(0,100)));
   }
  }
- if(!result)throw Object.assign(new Error("OpenStreetMap servers did not return usable JSON data. A server may be returning an XML error page or be temporarily busy. Last response: "+lastFailure+". Please retry later; no paid provider was used."),{status:503});
+ if(!result)throw Object.assign(new Error("Free OpenStreetMap search is temporarily unavailable. Tried: "+attempts.join("; ")+". Please wait 1–2 minutes and retry. No paid provider was used."),{status:503});
+
  const seen=new Set(),leads=[];
- for(const el of (result.elements||[])){
-  const t=el.tags||{},name=clean(t.name); if(name.length<2) continue;
+ for(const el of result.elements||[]){
+  const t=el.tags||{},name=clean(t.name);if(name.length<2)continue;
   const website=(t.website||t["contact:website"]||"").trim();
-  let domain=null;try{if(website)domain=new URL(/^https?:\/\//i.test(website)?website:"https://"+website).hostname.toLowerCase().replace(/^www\./,"")}catch{}
+  let domain=null;
+  try{if(website)domain=new URL(/^https?:\/\//i.test(website)?website:"https://"+website).hostname.toLowerCase().replace(/^www\./,"");}catch{}
   const unique=domain||("osm:"+el.type+":"+el.id);if(seen.has(unique))continue;seen.add(unique);
   const lat2=el.lat??el.center?.lat,lon2=el.lon??el.center?.lon;
   leads.push({business_name:name,website_url:website||null,normalized_domain:domain,category,country,city,
@@ -118,17 +131,32 @@ async function discover(input) {
  }
  const job=(await db("crm_automation_jobs",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({category,country,city,target_count:target,source:"openstreetmap",status:"running"})}))[0];
  let added=0,duplicates=0;
- for(const lead of leads){
+ const domains=[...new Set(leads.map(x=>x.normalized_domain).filter(Boolean))];
+ let existingDomains=[];
+ if(domains.length){
+  const filter=domains.map(x=>'"'+x.replace(/"/g,'\\"')+'"').join(",");
+  const existing=await db("crm_leads?select=normalized_domain&normalized_domain=in.("+encodeURIComponent(filter)+")");
+  existingDomains=existing.map(x=>x.normalized_domain);
+ }
+ const existingSet=new Set(existingDomains);
+ const fresh=leads.filter(x=>{
+  if(x.normalized_domain&&existingSet.has(x.normalized_domain)){duplicates++;return false;}
+  return true;
+ });
+ if(fresh.length){
   try{
-   if(lead.normalized_domain){
-    const existing=await db("crm_leads?select=id&normalized_domain=eq."+encodeURIComponent(lead.normalized_domain)+"&limit=1");
-    if(existing.length){duplicates++;continue;}
+   const inserted=await db("crm_leads",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(fresh)});
+   added=Array.isArray(inserted)?inserted.length:fresh.length;
+  }catch(e){
+   // Preserve the batch if a concurrent discovery inserted a duplicate domain.
+   for(const lead of fresh){
+    try{await db("crm_leads",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(lead)});added++;}
+    catch(err){if(/duplicate|unique/i.test(err.message)){duplicates++;}else throw err;}
    }
-   await db("crm_leads",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(lead)});added++;
-  }catch(e){if(/duplicate|unique/i.test(e.message))duplicates++;else throw e;}
+  }
  }
  await db("crm_automation_jobs?id=eq."+job.id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed",processed_count:leads.length,discovered_count:added,updated_at:new Date().toISOString()})});
- return {job_id:job.id,found:leads.length,added,duplicates,target,source:"OpenStreetMap",note:"Leads are unverified, consent status is unknown, and no outreach was sent."};
+ return {job_id:job.id,found:leads.length,added,duplicates,target,source:"OpenStreetMap",radius_km:radius/1000,note:"Free OSM data only. Leads are unverified, consent status is unknown, and no outreach was sent."};
 }
 async function draftMessage(input){
  const lead=await db("crm_leads?id=eq."+encodeURIComponent(input.lead_id)+"&select=*&limit=1");
