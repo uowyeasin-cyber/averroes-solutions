@@ -10,12 +10,24 @@ async function db(path,init={}) {
 const clean=s=>String(s||"").trim().slice(0,120);
 const categories={
  "dental clinic":["amenity","dentist"],dentist:["amenity","dentist"],
- restaurant:["amenity","restaurant"],cafe:["amenity","cafe"],hotel:["tourism","hotel"],
+ restaurant:["amenity","restaurant"],"fast food":["amenity","fast_food"],cafe:["amenity","cafe"],bakery:["shop","bakery"],
+ hotel:["tourism","hotel"],"guest house":["tourism","guest_house"],
  "real estate":["office","estate_agent"],"real estate agency":["office","estate_agent"],
- gym:["leisure","fitness_centre"],"fitness center":["leisure","fitness_centre"],
- "car repair":["shop","car_repair"],pharmacy:["amenity","pharmacy"],
- supermarket:["shop","supermarket"],school:["amenity","school"],"beauty salon":["shop","beauty"],
- hairdresser:["shop","hairdresser"],bank:["amenity","bank"]
+ gym:["leisure","fitness_centre"],"sports centre":["leisure","sports_centre"],
+ "car repair":["shop","car_repair"],"car dealership":["shop","car"],pharmacy:["amenity","pharmacy"],
+ supermarket:["shop","supermarket"],"convenience store":["shop","convenience"],
+ "clothing store":["shop","clothes"],"electronics store":["shop","electronics"],"furniture store":["shop","furniture"],
+ "beauty salon":["shop","beauty"],hairdresser:["shop","hairdresser"],"barber shop":["shop","hairdresser"],spa:["leisure","spa"],
+ "travel agency":["shop","travel_agency"],"law firm":["office","lawyer"],"accounting firm":["office","accountant"],
+ "insurance agency":["office","insurance"],bank:["amenity","bank"],atm:["amenity","atm"],
+ school:["amenity","school"],college:["amenity","college"],university:["amenity","university"],
+ "training centre":["amenity","training"],"language school":["amenity","language_school"],daycare:["amenity","kindergarten"],
+ "veterinary clinic":["amenity","veterinary"],"medical clinic":["amenity","clinic"],hospital:["amenity","hospital"],
+ optician:["shop","optician"],"coworking space":["office","coworking"],office:["office","company"],
+ "event venue":["amenity","events_venue"],florist:["shop","florist"],"hardware store":["shop","hardware"],
+ "pet shop":["shop","pet"],laundry:["shop","laundry"],"printing shop":["shop","copyshop"],
+ "mobile phone store":["shop","mobile_phone"],"jewellery store":["shop","jewelry"],"shopping mall":["shop","mall"],
+ "tourism attraction":["tourism","attraction"]
 };
 const serviceMap=[
  ["e-commerce","https://averroessolutions.vercel.app/services/ecommerce-website"],
