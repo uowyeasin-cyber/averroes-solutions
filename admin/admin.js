@@ -116,6 +116,7 @@
     $$(".rail button[data-room]").forEach(b => b.dataset.room === r ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     $("#title").textContent = ROOMS.find(x => x[0] === r)[1];
     $("#rail").classList.remove("open");
+    $("#menuBtn")?.setAttribute("aria-expanded", "false");
     VIEWS[r]();
     scrollTo(0, 0);
   }
@@ -779,13 +780,14 @@
     const pg = e.target.closest("[data-page]"); if (pg) return openPage(pg.dataset.page);
     if (e.target.closest("[data-close]")) return closeDrawer();
     if (e.target.closest("#publishTop")) return publish();
-    if (e.target.closest("#menuBtn")) return $("#rail").classList.toggle("open");
+    if (e.target.closest("#menuBtn")) { const rail = $("#rail"), open = !rail.classList.contains("open"); rail.classList.toggle("open", open); $("#menuBtn").setAttribute("aria-expanded", String(open)); return; }
+    if (matchMedia("(max-width:900px)").matches && $("#rail")?.classList.contains("open") && !e.target.closest("#rail")) { $("#rail").classList.remove("open"); $("#menuBtn")?.setAttribute("aria-expanded", "false"); }
     const mk = e.target.closest("[data-mkguide]"); if (mk) { show("guides"); VIEWS.guides({ k: mk.dataset.mkguide, bn: /[ঀ-৿]/.test(mk.dataset.mkguide) }); $("#gKw").focus(); return; }
     const rs = e.target.closest("[data-restore]");
     if (rs) { try { const { content } = await api("site?v=" + encodeURIComponent(rs.dataset.restore)); S = { ...clone(EMPTY), ...content }; setDirty(); toast("Loaded that version. Press Publish to make it live."); VIEWS.publish(); } catch (err) { toast(err.message, 4000); } }
     if (e.target.closest("#logout")) { try { await api("logout", { method: "POST" }); } catch {} location.reload(); }
   });
-  addEventListener("keydown", e => { if (e.key === "Escape" && $("#drawer")?.classList.contains("on")) closeDrawer(); });
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("#drawer")?.classList.contains("on")) closeDrawer(); if ($("#rail")?.classList.contains("open")) { $("#rail").classList.remove("open"); $("#menuBtn")?.setAttribute("aria-expanded", "false"); } });
   addEventListener("beforeunload", e => { if (dirty && !DEMO) { e.preventDefault(); e.returnValue = ""; } });
 
   // ---------- start ----------
