@@ -8,7 +8,8 @@ const pick = (req, names) => {
 import login from "./_login.js";
 import logout from "./_logout.js";
 import me from "./_me.js";
-const H = { login, logout, me };
+import crm from "./_crm-leads.js";
+const H = { login, logout, me, crm };
 
 export default function handler(req, res) {
   const a = pick(req, Object.keys(H));
