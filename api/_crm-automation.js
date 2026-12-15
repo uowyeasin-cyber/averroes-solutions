@@ -54,15 +54,20 @@ async function discover(input) {
  const places=await geo.json(); if(!places.length) throw Object.assign(new Error("City could not be located. Check the city and country names."),{status:404});
  const lat=Number(places[0].lat),lon=Number(places[0].lon),[key,val]=tag;
  const q='[out:json][timeout:25];(node(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];way(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];relation(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];);out center tags '+Math.min(target*4,400)+';';
+ // Prefer a regional Asia extract for Malaysia, then use global public instances.
+ // Public instances can return HTML error pages or be overloaded; each response is validated below.
+ const isAsia=/^(malaysia|singapore|thailand|indonesia|brunei|vietnam|philippines|cambodia|laos|myanmar|east timor)$/i.test(country);
+ const regional=isAsia?["https://ovp.dresel.systems/api-as/interpreter"]:[];
  const endpoints=[
+  ...regional,
+  "https://maps.vk.com/osm/tools/overpass/api/interpreter",
   "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter"
  ];
  let result=null,lastFailure="";
  for(const endpoint of endpoints){
   try{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2200);
    let ov;
    try{
     ov=await fetch(endpoint,{method:"POST",signal:controller.signal,headers:{
