@@ -67,7 +67,7 @@ async function db(path, init = {}) {
 }
 function filters(req) {
   const u = new URL(req.url,"http://local").searchParams;
-  const p = new URLSearchParams({select:"*",order:"created_at.desc",limit:String(Math.min(100,Math.max(1,Number(u.get("limit"))||50))),offset:String(Math.max(0,Number(u.get("offset"))||0)});
+  const p = new URLSearchParams({select:"*",order:"created_at.desc",limit:String(Math.min(100,Math.max(1,Number(u.get("limit"))||50))),offset:String(Math.max(0,Number(u.get("offset"))||0))});
   if (u.get("stage")) p.set("pipeline_stage","eq."+u.get("stage"));
   if (u.get("country")) p.set("country","ilike.*"+u.get("country").replace(/[,*()]/g,"")+"*");
   if (u.get("q")) {

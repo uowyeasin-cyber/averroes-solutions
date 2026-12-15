@@ -19,6 +19,10 @@
       "destination": "/api/auth?a=me"
     },
     {
+      "source": "/api/crm-leads",
+      "destination": "/api/auth?a=crm"
+    },
+    {
       "source": "/api/status",
       "destination": "/api/meta?a=status"
     },
