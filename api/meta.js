@@ -8,7 +8,8 @@ const pick = (req, names) => {
 import status from "./_status.js";
 import versions from "./_versions.js";
 import crmLeads from "./_crm-leads.js";
-const H = { status, versions, "crm-leads": crmLeads };
+import crmAutomation from "./_crm-automation.js";
+const H = { status, versions, "crm-leads": crmLeads, "crm-automation": crmAutomation };
 
 export default function handler(req, res) {
   const a = pick(req, Object.keys(H));
