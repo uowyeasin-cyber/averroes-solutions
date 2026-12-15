@@ -10,13 +10,18 @@ async function api(method="GET",body=null,query=""){
  if(!r.ok)throw Error(j.error||"Request failed");
  return j;
 }
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function automation(action,payload={}){
  const r=await fetch("/api/crm/automation",{method:action==="status"?"GET":"POST",credentials:"same-origin",headers:action==="status"?{}:{"Content-Type":"application/json"},body:action==="status"?undefined:JSON.stringify({action,...payload})});
- const j=await r.json().catch(()=>({}));if(r.status===401){location.href="/admin/";throw Error("Please sign in first.");}if(!r.ok)throw Error(j.error||"Automation request failed.");return j;
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401){location.href="/admin/";throw Error("Please sign in first.");}
+ if(!r.ok)throw Error(j.error||"Automation request failed.");
+ return j;
 }
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function fillDraftLeads(){
- const s=$("#draftLead"),old=s.value;s.innerHTML='<option value="">Select a lead</option>'+leads.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.business_name)+' — '+esc(l.city||"")+'</option>').join("");if(leads.some(l=>l.id===old))s.value=old;
+ const s=$("#draftLead"),old=s.value;
+ s.innerHTML='<option value="">Select a lead</option>'+leads.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.business_name)+' — '+esc(l.city||"")+'</option>').join("");
+ if(leads.some(l=>l.id===old))s.value=old;
 }
 function stats(){
  $("#total").textContent=leads.length;
@@ -53,5 +58,31 @@ $("#leadForm").onsubmit=async e=>{
  try{if(editing)await api("PATCH",{id:editing,data});else await api("POST",data);$("#formPanel").hidden=true;editing=null;await load();}
  catch(err){$("#formError").textContent=err.message;}
 };
+$("#discoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("#discoverBtn"),status=$("#discoveryStatus"),fd=new FormData(e.currentTarget);
+ const payload=Object.fromEntries(fd.entries());payload.target_count=Number(payload.target_count)||25;
+ btn.disabled=true;btn.textContent="Discovering…";status.textContent="Searching public business listings. This may take a moment.";
+ try{
+  const result=await automation("discover",payload);
+  status.textContent="Completed: "+result.added+" new leads added, "+result.duplicates+" duplicates skipped ("+result.found+" listings found).";
+  await load();
+ }catch(err){status.textContent="Discovery failed: "+err.message;}
+ finally{btn.disabled=false;btn.textContent="Start lead discovery";}
+});
+$("#makeDraft").addEventListener("click",async()=>{
+ const btn=$("#makeDraft"),status=$("#draftStatus"),result=$("#draftResult");
+ status.textContent="";result.hidden=true;
+ const lead_id=$("#draftLead").value;
+ if(!lead_id){status.textContent="Select a lead first.";return;}
+ btn.disabled=true;btn.textContent="Generating…";
+ try{
+  const data=await automation("draft_message",{lead_id,language:$("#draftLanguage").value,channel:$("#draftChannel").value});
+  const d=data.draft||{};
+  result.textContent=(d.subject?"Subject: "+d.subject+"\n\n":"")+d.message+"\n\nService link: "+(d.service_url||"")+"\n\nDraft only — nothing was sent.";
+  result.hidden=false;status.textContent="Draft saved successfully.";
+ }catch(err){status.textContent="Draft failed: "+err.message;}
+ finally{btn.disabled=false;btn.textContent="Generate draft";}
+});
 load();
 })();
