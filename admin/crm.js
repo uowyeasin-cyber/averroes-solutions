@@ -11,6 +11,13 @@ async function api(method="GET",body=null,query=""){
  return j;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function automation(action,payload={}){
+ const r=await fetch("/api/crm/automation",{method:action==="status"?"GET":"POST",credentials:"same-origin",headers:action==="status"?{}:{"Content-Type":"application/json"},body:action==="status"?undefined:JSON.stringify({action,...payload})});
+ const j=await r.json().catch(()=>({}));if(r.status===401){location.href="/admin/";throw Error("Please sign in first.");}if(!r.ok)throw Error(j.error||"Automation request failed.");return j;
+}
+function fillDraftLeads(){
+ const s=$("#draftLead"),old=s.value;s.innerHTML='<option value="">Select a lead</option>'+leads.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.business_name)+' — '+esc(l.city||"")+'</option>').join("");if(leads.some(l=>l.id===old))s.value=old;
+}
 function stats(){
  $("#total").textContent=leads.length;
  $("#qualified").textContent=leads.filter(x=>["qualified","outreach_eligible","interested","meeting","proposal"].includes(x.pipeline_stage)).length;
@@ -23,7 +30,7 @@ function render(){
 }
 async function load(){
  $("#rows").innerHTML='<tr><td colspan="7" class="empty">Loading…</td></tr>';
- try{const p=new URLSearchParams();if($("#search").value.trim())p.set("q",$("#search").value.trim());if($("#country").value.trim())p.set("country",$("#country").value.trim());if($("#stage").value)p.set("stage",$("#stage").value);const j=await api("GET",null,p.toString()?"?"+p:"");leads=j.leads||[];render();}
+ try{const p=new URLSearchParams();if($("#search").value.trim())p.set("q",$("#search").value.trim());if($("#country").value.trim())p.set("country",$("#country").value.trim());if($("#stage").value)p.set("stage",$("#stage").value);const j=await api("GET",null,p.toString()?"?"+p:"");leads=j.leads||[];render();fillDraftLeads();}
  catch(e){$("#rows").innerHTML='<tr><td colspan="7" class="empty">'+esc(e.message)+'</td></tr>';}
 }
 function show(data=null){
