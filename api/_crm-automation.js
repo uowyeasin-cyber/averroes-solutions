@@ -62,7 +62,7 @@ async function discover(input) {
  let result=null,lastFailure="";
  for(const endpoint of endpoints){
   try{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
    let ov;
    try{
     ov=await fetch(endpoint,{method:"POST",signal:controller.signal,headers:{
@@ -76,14 +76,27 @@ async function discover(input) {
     if(ov.status===429||ov.status>=500||ov.status===408)continue;
     throw Object.assign(new Error("OpenStreetMap query rejected (HTTP "+ov.status+")."),{status:502});
    }
-   const payload=await ov.json();
-   if(!payload||!Array.isArray(payload.elements))throw new Error("The map service returned an unexpected response.");
+   const contentType=(ov.headers.get("content-type")||"").toLowerCase();
+   const raw=await ov.text();
+   if(!contentType.includes("json")||/^\s*</.test(raw)){
+    lastFailure=endpoint.replace("https://","")+" returned non-JSON data ("+(contentType||"unknown content type")+")";
+    continue;
+   }
+   let payload;
+   try{payload=JSON.parse(raw);}catch{
+    lastFailure=endpoint.replace("https://","")+" returned malformed JSON";
+    continue;
+   }
+   if(!payload||!Array.isArray(payload.elements)){
+    lastFailure=endpoint.replace("https://","")+" returned an unexpected JSON response";
+    continue;
+   }
    result=payload;break;
   }catch(e){
    lastFailure=e.name==="AbortError"?"Request timed out at "+endpoint.replace("https://",""):String(e.message||"Connection failed");
   }
  }
- if(!result)throw Object.assign(new Error("All public OpenStreetMap query servers are temporarily unavailable. "+lastFailure+". Wait a few minutes and retry; no paid provider was used."),{status:503});
+ if(!result)throw Object.assign(new Error("OpenStreetMap servers did not return usable JSON data. A server may be returning an XML error page or be temporarily busy. Last response: "+lastFailure+". Please retry later; no paid provider was used."),{status:503});
  const seen=new Set(),leads=[];
  for(const el of (result.elements||[])){
   const t=el.tags||{},name=clean(t.name); if(name.length<2) continue;
