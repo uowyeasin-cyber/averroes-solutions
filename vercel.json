@@ -7,6 +7,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/crm/leads",
+      "destination": "/api/meta?a=crm-leads"
+    },
+    {
       "source": "/api/login",
       "destination": "/api/auth?a=login"
     },
