@@ -54,9 +54,37 @@ async function discover(input) {
  const places=await geo.json(); if(!places.length) throw Object.assign(new Error("City could not be located. Check the city and country names."),{status:404});
  const lat=Number(places[0].lat),lon=Number(places[0].lon),[key,val]=tag;
  const q='[out:json][timeout:25];(node(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];way(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];relation(around:15000,'+lat+','+lon+')['+key+'="'+val+'"];);out center tags '+Math.min(target*4,400)+';';
- const ov=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","User-Agent":"AverroesSolutionsCRM/1.0 (averroessoft@gmail.com)"},body:"data="+encodeURIComponent(q)});
- if(!ov.ok) throw Object.assign(new Error("OpenStreetMap is busy or rate-limited. Retry later; no paid provider was used."),{status:503});
- const result=await ov.json(),seen=new Set(),leads=[];
+ const endpoints=[
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter"
+ ];
+ let result=null,lastFailure="";
+ for(const endpoint of endpoints){
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+   let ov;
+   try{
+    ov=await fetch(endpoint,{method:"POST",signal:controller.signal,headers:{
+     "Content-Type":"application/x-www-form-urlencoded",
+     "User-Agent":"AverroesSolutionsCRM/1.0 (averroessoft@gmail.com)",
+     "Accept":"application/json"
+    },body:"data="+encodeURIComponent(q)});
+   }finally{clearTimeout(timer);}
+   if(!ov.ok){
+    lastFailure=endpoint.replace("https://","")+" returned HTTP "+ov.status;
+    if(ov.status===429||ov.status>=500||ov.status===408)continue;
+    throw Object.assign(new Error("OpenStreetMap query rejected (HTTP "+ov.status+")."),{status:502});
+   }
+   const payload=await ov.json();
+   if(!payload||!Array.isArray(payload.elements))throw new Error("The map service returned an unexpected response.");
+   result=payload;break;
+  }catch(e){
+   lastFailure=e.name==="AbortError"?"Request timed out at "+endpoint.replace("https://",""):String(e.message||"Connection failed");
+  }
+ }
+ if(!result)throw Object.assign(new Error("All public OpenStreetMap query servers are temporarily unavailable. "+lastFailure+". Wait a few minutes and retry; no paid provider was used."),{status:503});
+ const seen=new Set(),leads=[];
  for(const el of (result.elements||[])){
   const t=el.tags||{},name=clean(t.name); if(name.length<2) continue;
   const website=(t.website||t["contact:website"]||"").trim();
